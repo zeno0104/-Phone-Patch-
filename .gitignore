@@ -1,0 +1,18 @@
+# 비밀 값
+.env
+.env.*
+!.env.example
+**/application-secret.properties
+**/application-local.properties
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# 백엔드
+backend/build/
+backend/.gradle/
+backend/bin/
