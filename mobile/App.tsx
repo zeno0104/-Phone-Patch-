@@ -1,27 +1,33 @@
-import { StatusBar } from "expo-status-bar";
-import { StyleSheet, Text, View } from "react-native";
-
-const STEPS = [
-  { label: "진단", desc: "나는 어떤 갈망형일까" },
-  { label: "껌", desc: "앱을 여는 순간의 한 알" },
-  { label: "패치", desc: "조금씩 줄여가기" },
-  { label: "당근", desc: "되찾은 시간 보기" },
-] as const;
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  useColorScheme,
+  View,
+} from "react-native";
 
 export default function App() {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>폰 패치</Text>
-      <Text style={styles.subtitle}>막지 않는 디톡스</Text>
-      <View style={styles.steps}>
-        {STEPS.map((step) => (
-          <View key={step.label} style={styles.step}>
-            <Text style={styles.stepLabel}>{step.label}</Text>
-            <Text style={styles.stepDesc}>{step.desc}</Text>
-          </View>
-        ))}
+      <View style={styles.top}>
+        <View>
+          <Text style={styles.title}>폰 패치</Text>
+          <Text style={styles.subTitle}>폰과 싸우지 않고, 같이 살기</Text>
+        </View>
+        <View style={styles.contents}>
+          <Text style={styles.contentsText}>폰을 뺏지 않아요.</Text>
+          <Text style={styles.contentsText}>
+            평소엔 조용히 있다가, 잠과 멈춤의
+          </Text>
+          <Text style={styles.contentsText}>선을 넘을 때만 곁에 있을게요.</Text>
+        </View>
       </View>
-      <StatusBar style="dark" />
+      <Pressable
+        style={({ pressed }) => [styles.btn, pressed && styles.btnPressed]}
+        onPress={() => console.log("시작하기")}
+      >
+        <Text style={styles.btnText}>시작하기</Text>
+      </Pressable>
     </View>
   );
 }
@@ -29,20 +35,49 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#ffffff",
-    alignItems: "center",
+    backgroundColor: "#1F2A27",
+    paddingHorizontal: 30,
+    paddingBottom: 40, // 바닥(제스처 바)에 딱 붙지 않게
+  },
+  top: {
+    flex: 1, // 버튼을 뺀 나머지 공간 전부
     justifyContent: "center",
-    padding: 24,
+    gap: 30,
   },
-  title: { fontSize: 32, fontWeight: "700", color: "#1d2430" },
-  subtitle: { fontSize: 16, color: "#5b6575", marginTop: 4, marginBottom: 32 },
-  steps: { width: "100%", gap: 12 },
-  step: {
-    backgroundColor: "#e6f2ef",
-    borderRadius: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 18,
+  title: {
+    color: "white",
+    fontSize: 30,
+    fontWeight: "700",
   },
-  stepLabel: { fontSize: 16, fontWeight: "700", color: "#2f7d6d" },
-  stepDesc: { fontSize: 14, color: "#5b6575", marginTop: 2 },
+  subTitle: {
+    color: "#9AABA5", // 어두운 배경에서 보이는 밝은 회색
+    marginTop: 4,
+  },
+  contents: {
+    borderWidth: 1,
+    borderColor: "#2C3935", // 테두리 색을 꼭 같이
+    padding: 14,
+    borderRadius: 10,
+    backgroundColor: "#1B2320",
+    gap: 2,
+  },
+  contentsText: {
+    color: "white",
+    lineHeight: 22,
+  },
+  btn: {
+    height: 52,
+    borderRadius: 10,
+    backgroundColor: "#5EBFA8",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  btnPressed: {
+    opacity: 0.7, // 눌렀을 때 살짝 흐려짐
+  },
+  btnText: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#12201C",
+  },
 });

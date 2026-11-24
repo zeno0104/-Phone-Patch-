@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "폰 패치 실행",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev",
+      "cwd": "${workspaceFolder}/mobile"
+    },
+    {
+      "name": "폰 패치 다시 빌드 + 설치 후 실행 (Kotlin 수정 시)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run android:build && npm run android:install && npm run dev",
+      "cwd": "${workspaceFolder}/mobile"
+    }
+  ]
+}

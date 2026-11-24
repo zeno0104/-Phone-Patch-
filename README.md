@@ -26,24 +26,26 @@
 phone-patch/
 ├── CLAUDE.md          AI와 협업하는 규칙 (영역 분담, 제품 원칙)
 ├── docs/
-│   ├── 기획서.pdf
+│   ├── 기획/          기획서 v1·v2 (PDF + 원본 HTML)
+│   ├── screens.html   화면 지도
 │   ├── roadmap.md     주차별 체크리스트
 │   ├── api-spec.md    REST API 명세
 │   ├── ai-collab-log.md  AI 협업 기록
 │   └── adr/           기술 결정 기록
 ├── mobile/            React Native 앱 (Expo)
-└── backend/           Spring Boot 서버 (3주차~)
+└── backend/           Spring Boot 서버 (4주차~)
 ```
 
 ## AI 협업 방식
 
-이 프로젝트는 AI(Claude Code)를 적극적으로 활용하되, **영역을 나눠서** 개발했다. 자세한 규칙은 [`CLAUDE.md`](CLAUDE.md)에 있다.
+이 프로젝트는 **코드는 직접 작성하고, AI(Claude Code)는 코치와 리뷰어로** 활용했다. 자세한 규칙은 [`CLAUDE.md`](CLAUDE.md)에 있다.
 
-| 영역 | 담당 | 이유 |
-|---|---|---|
-| 백엔드(Spring Boot·MyBatis·Oracle), 핵심 도메인 로직 | **직접 작성**, AI는 리뷰 | 주력 스택. 모든 줄을 설명할 수 있어야 하는 부분 |
-| Claude API 연동, API 명세 | **공동 작성** | 프롬프트·응답 스키마 설계는 제품의 핵심 판단 |
-| React Native 화면, Kotlin 네이티브 모듈, 반복 코드 | **AI 주도**, 직접 검토·이해 | 생산성을 가장 크게 높일 수 있는 부분 |
+| 역할 | 담당 |
+|---|---|
+| 백엔드, DB, 모바일 화면, Kotlin 네이티브 모듈 | **직접 작성**. AI에게는 방향 → 힌트 → 의사코드 순서로 필요한 만큼만 도움을 받음 |
+| Claude API 프롬프트·응답 스키마, API 명세 | AI와 **함께 설계**, 구현은 직접 |
+| 설정·빌드 문제, 문서 정리 같은 반복 작업 | 필요할 때 AI에게 맡김 |
+| 모든 코드 | 작성 후 AI 코드 리뷰 |
 
 AI가 틀렸던 순간과 그걸 어떻게 바로잡았는지는 [`docs/ai-collab-log.md`](docs/ai-collab-log.md)에 기록했다.
 

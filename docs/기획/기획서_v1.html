@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>폰 패치 기획서</title>
+<style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root{
+  --ink:#1d2430; --sub:#5b6575; --line:#dfe3ea; --soft:#f4f6f9;
+  --brand:#2f7d6d; --brand-soft:#e6f2ef; --warm:#d9822b; --warm-soft:#fbf0e4; --red:#c2463d; --red-soft:#fbeceb;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--ink);font-size:10.3pt;line-height:1.62;background:#fff}
+h1,h2,h3{line-height:1.3;margin:0}
+h2{font-size:17pt;margin:0 0 4mm;padding-bottom:2.5mm;border-bottom:2px solid var(--brand)}
+h2 .no{color:var(--brand);margin-right:6px}
+h3{font-size:12pt;margin:6mm 0 2.5mm;color:var(--ink)}
+p{margin:0 0 2.5mm}
+.page{page-break-after:always;break-after:page}
+.page:last-child{page-break-after:auto}
+.lead{color:var(--sub);margin-bottom:4mm}
+table{width:100%;border-collapse:collapse;margin:2mm 0 4mm;font-size:9.4pt}
+th,td{border:1px solid var(--line);padding:2mm 2.4mm;vertical-align:top;text-align:left}
+th{background:var(--soft);font-weight:700}
+td.c,th.c{text-align:center}
+.box{border:1px solid var(--line);border-radius:3mm;padding:3.5mm 4mm;margin:3mm 0}
+.box.brand{background:var(--brand-soft);border-color:#c5e1da}
+.box.warm{background:var(--warm-soft);border-color:#f0d7bb}
+.box.red{background:var(--red-soft);border-color:#f0cdca}
+.box h4{margin:0 0 1.5mm;font-size:10.8pt}
+.quote{font-size:13pt;font-weight:700;text-align:center;padding:5mm 4mm;margin:4mm 0;border-left:none;background:var(--brand-soft);border-radius:3mm;color:#1f5a4e}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:3mm}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5mm}
+.card{border:1px solid var(--line);border-radius:3mm;padding:3mm;background:#fff}
+.card .t{font-weight:700;font-size:10.5pt;margin-bottom:1mm}
+.card .s{font-size:9pt;color:var(--sub)}
+.tag{display:inline-block;font-size:8.3pt;padding:.3mm 2mm;border-radius:10mm;background:var(--soft);color:var(--sub);margin-right:1mm}
+.tag.b{background:var(--brand-soft);color:var(--brand)}
+.tag.w{background:var(--warm-soft);color:#9a5615}
+ul,ol{margin:0 0 2.5mm;padding-left:5mm}
+li{margin-bottom:1mm}
+.small{font-size:8.6pt;color:var(--sub)}
+.flow{display:flex;align-items:stretch;gap:1.5mm;margin:3mm 0}
+.flow .st{flex:1;border:1px solid var(--line);border-radius:2.5mm;padding:2.5mm;font-size:9pt;background:#fff}
+.flow .st b{display:block;color:var(--brand);font-size:9.6pt;margin-bottom:.8mm}
+.flow .ar{align-self:center;color:var(--sub);font-weight:700}
+.phone{width:58mm;border:2.2px solid var(--ink);border-radius:7mm;padding:5mm 3.5mm;margin:0 auto;background:#fff}
+.phone .scr{background:var(--soft);border-radius:3mm;padding:3.5mm;font-size:8.8pt}
+.phone .btn{display:block;text-align:center;border-radius:2mm;padding:1.8mm;margin-top:2mm;font-weight:700;font-size:9pt}
+.phone .btn.p{background:var(--brand);color:#fff}
+.phone .btn.g{background:#fff;border:1px solid var(--line);color:var(--sub)}
+.code{font-family:Consolas,monospace;font-size:8.6pt;background:var(--soft);border-radius:2mm;padding:2.5mm 3mm;white-space:pre-wrap;margin:2mm 0 3mm}
+/* cover */
+.cover{height:262mm;display:flex;flex-direction:column;justify-content:center;padding:0 6mm}
+.cover .kicker{color:var(--brand);font-weight:700;letter-spacing:.5px;margin-bottom:4mm}
+.cover h1{font-size:38pt;margin-bottom:3mm}
+.cover .sub{font-size:15pt;color:var(--sub);margin-bottom:12mm}
+.cover .meta{border-top:1px solid var(--line);padding-top:5mm;color:var(--sub);font-size:10pt}
+.cover .patch{display:inline-flex;gap:3mm;margin-bottom:10mm}
+.cover .patch span{padding:2mm 4mm;border-radius:2mm;font-weight:700;font-size:10pt}
+.toc{margin-top:8mm;font-size:10pt;color:var(--sub);columns:2}
+.toc div{margin-bottom:1.2mm}
+</style>
+</head>
+<body>
+
+<!-- 표지 -->
+<section class="page cover">
+  <div class="kicker">AI 디지털 디톡스 앱 · 서비스 기획서</div>
+  <h1>폰 패치 <span style="font-size:16pt;color:var(--sub);font-weight:400">(가칭)</span></h1>
+  <div class="sub">막지 않는 디톡스.<br>폰을 뺏지 않고, 폰으로 채우던 갈망을 더 나은 것으로 채워준다.</div>
+  <div class="patch">
+    <span style="background:var(--brand-soft);color:var(--brand)">진단</span>
+    <span style="background:var(--warm-soft);color:#9a5615">껌</span>
+    <span style="background:var(--brand-soft);color:var(--brand)">패치</span>
+    <span style="background:var(--warm-soft);color:#9a5615">당근</span>
+  </div>
+  <div class="meta">
+    1인 개발 포트폴리오 · 안드로이드 우선 · React Native + Spring Boot + Oracle + Claude API<br>
+    작성일 2026-11-22
+  </div>
+  <div class="toc">
+    <div>1. 문제 정의</div><div>2. 차단 앱은 왜 실패하는가</div><div>3. 기존 서비스 분석</div>
+    <div>4. 핵심 컨셉: 니코틴 대체요법</div><div>5. 기능 ① 진단 · ② 껌</div><div>6. 기능 ③ 패치 · ④ 당근</div>
+    <div>7. 사용자 흐름</div><div>8. 삭제당하지 않는 설계 원칙</div><div>9. 기술 구조</div>
+    <div>10. 데이터 · AI 설계</div><div>11. 개발 로드맵</div><div>12. 리스크 · 성공 지표</div>
+  </div>
+</section>
+
+<!-- 1. 문제 정의 -->
+<section class="page">
+  <h2><span class="no">1</span>문제 정의</h2>
+  <p class="lead">출발점은 개발자 본인의 문제다. 스마트폰 사용 시간이 늘면서 집중력이 눈에 띄게 흐트러졌다.</p>
+
+  <h3>왜 지금 풀 만한 문제인가</h3>
+  <table>
+    <tr><th style="width:28%">근거</th><th>내용</th></tr>
+    <tr><td>국내 과의존 현황</td><td>과기정통부·NIA <b>「2025 스마트폰 과의존 실태조사」</b>에서 청소년 과의존 위험군 비율은 <b>40.3%</b>로 전 연령대 중 가장 높았다.</td></tr>
+    <tr><td>줄이면 실제로 회복된다</td><td><b>PNAS Nexus 연구(성인 467명)</b>: 2주 동안 폰의 모바일 인터넷을 끊자 <b>지속 주의력</b>이 유의미하게 올랐다. 연구진은 효과 크기가 "10년 젊어진 수준"이라고 설명했다. 참가자 91%가 기분이 나아졌다고 답했다. 다만 규칙을 끝까지 지킨 비율은 낮았다.</td></tr>
+    <tr><td>멈춤 개입은 효과가 있다</td><td>one sec(앱을 열기 전 잠깐 멈추게 하는 앱) 연구에서 280명, 6주 실험 결과 목표 앱 사용이 크게 줄었다(보도 기준 57%). CHI 2024 장기 연구(1,039명)에서도 앱 열기 시도가 줄었다.</td></tr>
+  </table>
+
+  <div class="box warm">
+    <h4>핵심 관찰</h4>
+    <p style="margin:0">줄이면 회복된다는 근거는 충분하다. 문제는 <b>사람들이 끝까지 하지 못한다는 것</b>이다. PNAS 연구에서도 끝까지 지킨 사람은 적었다. 그래서 이 프로젝트의 질문은 "어떻게 막을까"가 아니라 <b>"어떻게 꾸준히 쓰게 할까"</b>다.</p>
+  </div>
+
+  <h3>타깃 사용자</h3>
+  <div class="grid2">
+    <div class="card"><div class="t">주 타깃: 20대 대학생 · 취준생 · 직장 초년생</div><div class="s">공부나 업무 집중이 필요한데 쇼츠·SNS에 시간을 빼앗긴다고 느낀다. 차단 앱을 깔았다가 지운 경험이 있다.</div></div>
+    <div class="card"><div class="t">첫 번째 사용자: 개발자 본인</div><div class="s">직접 2주 실험을 하고 회복 그래프를 포트폴리오에 싣는다. "만든 사람이 효과를 봤다"는 것이 가장 강한 증거다.</div></div>
+  </div>
+</section>
+
+<!-- 2. 차단 앱 실패 -->
+<section class="page">
+  <h2><span class="no">2</span>차단 앱은 왜 실패하는가</h2>
+  <p class="lead">개발자 본인이 차단 앱을 써봤고, 직접 만들어 보기도 했다. 차단할 앱을 고르고, 정해진 조건이 되면 막는 방식이었다. 결국 쓰지 않게 됐다.</p>
+
+  <div class="quote">"금지만 할 거면, 그냥 앱을 삭제하면 되는 거 아닌가?"</div>
+
+  <p>이 질문이 차단 앱의 한계를 정확히 보여준다.</p>
+  <div class="grid2">
+    <div class="box red"><h4>막을 수 있는 사람이라면</h4><p style="margin:0">차단 앱이 필요 없다. 인스타를 그냥 지우면 된다.</p></div>
+    <div class="box red"><h4>막을 수 없는 사람이라면</h4><p style="margin:0">갈망이 차단을 이긴다. 결국 차단 앱을 지운다.</p></div>
+  </div>
+
+  <h3>실패의 구조</h3>
+  <table>
+    <tr><th style="width:30%">차단 앱이 하는 일</th><th>사용자가 느끼는 것</th><th style="width:30%">결과</th></tr>
+    <tr><td>원하는 앱을 막는다</td><td>답답함. 갈망은 그대로 남아 있다</td><td>우회하거나 해제한다</td></tr>
+    <tr><td>사용 시간을 보여준다</td><td>죄책감. "또 4시간이네"</td><td>앱을 열기 싫어진다</td></tr>
+    <tr><td>주는 것이 없다</td><td>잃을 것도 없다</td><td><b>삭제해도 아무 손해가 없다</b></td></tr>
+  </table>
+
+  <div class="box brand">
+    <h4>그래서 방향을 바꾼다</h4>
+    <ul style="margin:0">
+      <li><b>채찍만 있으면 안 된다.</b> 당근이 함께 있어야 한다.</li>
+      <li><b>금지는 의미가 없다.</b> 갈망 자체를 다뤄야 한다.</li>
+      <li>사용자가 <b>효과를 직접 체감하고 동기부여가 되어서</b> 꾸준히 쓰는 앱이어야 한다.</li>
+      <li>담배로 치면 압수가 아니라 <b>금연껌·니코틴 패치</b>가 되어야 한다.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 3. 기존 서비스 -->
+<section class="page">
+  <h2><span class="no">3</span>기존 서비스 분석</h2>
+  <p class="lead">스마트폰 사용 줄이기 앱은 이미 많다. 각 서비스가 무엇을 하고, 무엇이 빠져 있는지 정리했다.</p>
+  <table>
+    <tr><th style="width:20%">유형</th><th style="width:27%">대표 서비스</th><th>하는 일</th><th style="width:26%">빠진 것</th></tr>
+    <tr><td>차단 + AI 채팅</td><td>Monk AI, Zensi, FocusGuard, 마음스크린, Clarymind</td><td>앱을 막고 AI 코치와 대화</td><td>대체물과 보상이 약함. 결국 차단이 중심</td></tr>
+    <tr><td>멈춤 개입</td><td>one sec, ScreenZen</td><td>앱을 열기 전 잠깐 기다리게 함</td><td>멈춘 뒤에 할 것이 없음. 갈망은 그대로 남음</td></tr>
+    <tr><td>물리적 차단</td><td>Brick</td><td>NFC 기기를 태그해야 해제</td><td>하드웨어 필요(약 $59). 금지 방식</td></tr>
+    <tr><td>보상형</td><td>Hold (노르웨이)</td><td>폰을 안 쓰면 포인트, 커피로 교환</td><td>제휴처가 필요함. 보상이 끊기면 사용도 끊김</td></tr>
+    <tr><td>대체 콘텐츠</td><td>Doomlearning, Less, Imprint, NerdSip</td><td>쇼츠 대신 끝이 있는 학습 카드</td><td>"공부"라서 갈망이 안 채워짐. 모두에게 같은 처방. 감량 없음</td></tr>
+    <tr><td>점진 감량</td><td>ScreenStreak, Jomo</td><td>제한 시간을 조금씩 줄임</td><td>대체물도, 보상도 없음</td></tr>
+    <tr><td>국내</td><td>MODI, 눕따</td><td>학습 관리·잠금</td><td>차단 중심</td></tr>
+  </table>
+
+  <div class="box brand">
+    <h4>기회: 아무도 세 가지를 묶지 않았다</h4>
+    <p style="margin:0"><b>대체</b>(Doomlearning류), <b>감량</b>(ScreenStreak류), <b>보상</b>(Hold류)은 각각 따로 존재한다. 이 셋을 <b>하나의 치료 과정</b>으로 묶고, <b>AI가 사람마다 다른 갈망 유형에 맞춰 처방하는</b> 서비스는 조사 범위 안에서 찾지 못했다.</p>
+  </div>
+  <p class="small">검증 한계: 앱스토어·Product Hunt·영문/국문 웹 검색 기준. 국내 소규모 앱이나 최근 출시 앱은 빠졌을 수 있다. 대부분의 앱 정보는 개발사 자체 설명이다.</p>
+</section>
+
+<!-- 4. 핵심 컨셉 -->
+<section class="page">
+  <h2><span class="no">4</span>핵심 컨셉: 니코틴 대체요법을 폰에 옮기다</h2>
+  <p class="lead">금연 보조제는 담배를 압수하지 않는다. 갈망을 안전하게 채워주면서 양을 줄여간다. 이 구조를 그대로 가져온다.</p>
+
+  <table>
+    <tr><th style="width:24%">금연 보조제</th><th style="width:38%">원리</th><th>폰 패치에서는</th></tr>
+    <tr><td><b>대체요법 전체</b></td><td>니코틴은 주되, 해로운 담배 연기는 뺀다</td><td>폰으로 채우던 <b>욕구는 채우고</b>, 끝없는 피드만 뺀다</td></tr>
+    <tr><td><b>니코틴 패치</b></td><td>21mg → 14mg → 7mg, 단계적으로 줄인다</td><td>하루 사용 시간을 <b>단계적으로 감량</b>한다. 0을 목표로 하지 않는다</td></tr>
+    <tr><td><b>니코틴 껌</b></td><td>갈망이 오는 순간 바로 씹는다</td><td>앱을 여는 순간 뜨는 <b>"한 알"</b>. 갈망 유형에 맞춘 대체물</td></tr>
+    <tr><td><b>금연 앱</b></td><td>"아낀 돈 32만 원", "폐 기능 회복 중"</td><td>"되찾은 시간 14시간", "집중력 +12% 회복 중"</td></tr>
+  </table>
+
+  <h3>핵심 통찰: 사람마다 폰으로 채우는 욕구가 다르다</h3>
+  <p>같은 인스타 1시간이라도 누구는 자극을, 누구는 사람을, 누구는 도망칠 곳을 찾는다. 기존 대체 앱은 모두에게 "학습 카드"를 준다. 폰 패치는 <b>갈망의 종류</b>에 따라 다른 껌을 준다.</p>
+  <div class="grid4">
+    <div class="card"><div class="t">⚡ 자극형</div><div class="s">새롭고 짜릿한 것을 찾는다. 쇼츠·릴스</div></div>
+    <div class="card"><div class="t">💬 연결형</div><div class="s">사람과 이어진 느낌을 찾는다. 카톡·인스타 DM</div></div>
+    <div class="card"><div class="t">🏃 도피형</div><div class="s">해야 할 일에서 도망친다. 과제 앞에서 폰</div></div>
+    <div class="card"><div class="t">🌀 불안형</div><div class="s">놓칠까 봐 확인한다. 알림·뉴스·커뮤니티</div></div>
+  </div>
+
+  <div class="box warm" style="margin-top:5mm">
+    <h4>대체물이 새로운 중독이 되지 않게</h4>
+    <p style="margin:0">담배를 끊고 초콜릿에 빠지는 것처럼, 대체물도 중독이 될 수 있다. 그래서 <b>껌의 개수도 함께 줄인다</b>(1주차 하루 8알 → 4주차 3알). 최종 목표는 껌 없이도 괜찮은 상태다.</p>
+  </div>
+</section>
+
+<!-- 5. 진단 · 껌 -->
+<section class="page">
+  <h2><span class="no">5</span>기능 ① 진단 · ② 껌</h2>
+
+  <h3>① 진단: 나는 어떤 갈망형인가</h3>
+  <ul>
+    <li><b>입력:</b> 질문 10개("폰을 집기 직전 기분은?") + 지난 7일간 실제 사용 데이터(앱별 시간, 시간대, 여는 횟수)</li>
+    <li><b>AI 처리:</b> Claude가 설문과 사용 패턴을 함께 보고 주 유형과 보조 유형, 취약 시간대를 판정</li>
+    <li><b>출력:</b> 결과 카드. 예: <span class="tag b">밤 11시의 도피형</span> "과제 앞에서 유튜브를 여는 당신, 하루 평균 52번 폰을 집습니다"</li>
+    <li>결과 카드는 이미지로 저장·공유할 수 있게 해서 <b>바이럴 입구</b>로 쓴다</li>
+  </ul>
+
+  <h3>② 껌: 앱을 여는 순간의 한 알 (핵심 차별점)</h3>
+  <p>사용자가 고른 "갈망 앱"(인스타, 유튜브 등)을 열면 폰 패치 화면이 먼저 뜬다. <b>막지는 않는다.</b> "그냥 열기"는 항상 있다.</p>
+
+  <div style="display:grid;grid-template-columns:62mm 1fr;gap:6mm;align-items:start">
+    <div class="phone">
+      <div class="small" style="text-align:center;margin-bottom:2mm">인스타그램을 여는 중…</div>
+      <div class="scr">
+        <b>🏃 도피형님, 과제 피하는 중이죠?</b><br>
+        <span style="color:var(--sub)">오늘 3번째예요. 첫 2분만 같이 해볼까요?</span>
+        <div style="margin-top:2mm;background:#fff;border-radius:2mm;padding:2mm">"보고서 제목만 적기" → 끝.</div>
+      </div>
+      <span class="btn p">껌 한 알 받기 (남은 껌 5알)</span>
+      <span class="btn g">그냥 열기</span>
+    </div>
+    <table style="margin:0">
+      <tr><th style="width:22%">유형</th><th>껌 한 알 (모두 1~3분, 끝이 있음)</th></tr>
+      <tr><td>⚡ 자극형</td><td>AI가 만든 반전 이야기 3장, 1분 퀴즈, "오늘의 이상한 사실". 재미는 있되 <b>마지막 장이 있다</b></td></tr>
+      <tr><td>💬 연결형</td><td>"지금 ○○에게 이 한 줄 보내보기". AI가 안부 문장을 제안해 <b>피드 대신 진짜 연결</b>로</td></tr>
+      <tr><td>🏃 도피형</td><td>피하던 일을 AI가 <b>2분짜리 첫 단계</b>로 쪼개 준다. 타이머 2분</td></tr>
+      <tr><td>🌀 불안형</td><td>걱정을 한 줄 적으면 AI가 "지금 할 수 있는 것 / 없는 것"으로 정리해 준다</td></tr>
+    </table>
+  </div>
+  <div class="box brand">
+    <h4>"그냥 열기"를 눌러도 실패가 아니다</h4>
+    <p style="margin:0">기록만 남는다. "오늘 껌 3번, 그냥 열기 2번" 같은 기록이 다음 처방의 데이터가 된다. 벌점도, 경고도 없다.</p>
+  </div>
+</section>
+
+<!-- 6. 패치 · 당근 -->
+<section class="page">
+  <h2><span class="no">6</span>기능 ③ 패치 · ④ 당근</h2>
+
+  <h3>③ 패치: 자동 단계 감량 (부드러운 채찍)</h3>
+  <table>
+    <tr><th class="c">단계</th><th>기간</th><th>목표 (갈망 앱 하루 사용)</th><th>껌 개수</th></tr>
+    <tr><td class="c"><b>0단계</b></td><td>1주차</td><td>측정만 한다. 평소 사용량(기준선)을 잡는다</td><td>무제한</td></tr>
+    <tr><td class="c"><b>1단계</b></td><td>2주차</td><td>기준선 −15%</td><td>하루 8알</td></tr>
+    <tr><td class="c"><b>2단계</b></td><td>3주차</td><td>기준선 −30%</td><td>하루 5알</td></tr>
+    <tr><td class="c"><b>3단계</b></td><td>4주차~</td><td>기준선 −50% (유지 단계)</td><td>하루 3알</td></tr>
+  </table>
+  <ul>
+    <li>매주 일요일, 실제 사용 데이터를 보고 AI가 <b>단계 올리기 / 유지 / 한 단계 내리기</b>를 결정한다.</li>
+    <li>실패해도 처벌하지 않고 <b>용량만 조절</b>한다. "이번 주는 힘들었네요. 1단계를 한 주 더 해볼게요."</li>
+    <li>사용자는 처방이 너무 쉬운지, 너무 어려운지 피드백할 수 있다.</li>
+  </ul>
+
+  <h3>④ 당근: 효과가 눈에 보이게</h3>
+  <div class="grid2">
+    <div class="card"><div class="t">⏳ 시간 통장</div><div class="s">기준선보다 덜 쓴 시간이 쌓인다. "이번 주 되찾은 4시간 20분 = 영화 2편 · 책 반 권". 되찾은 시간으로 하고 싶은 일을 <b>위시리스트</b>에 적어 두고, 하면 도장을 찍는다.</div></div>
+    <div class="card"><div class="t">🧠 집중력 회복 그래프</div><div class="s">3분짜리 집중력 테스트(PNAS 연구에서 쓴 지속 주의력 과제 방식을 단순화)를 0일·7일·14일·28일에 측정한다. <b>"효과를 봤다"는 객관적 증거</b>가 된다.</div></div>
+    <div class="card"><div class="t">📈 회복 타임라인</div><div class="s">금연 앱처럼 지금 어느 구간인지 보여준다. "7일째: 아침 첫 확인 충동이 줄어드는 구간". 과장된 의학적 주장은 피하고 사용자 본인의 데이터로 쓴다.</div></div>
+    <div class="card"><div class="t">📝 주간 AI 리포트</div><div class="s">"이번 주 가장 잘 버틴 순간: 수요일 밤 11시, 껌으로 3번 넘김." 잘한 것을 먼저 말해 주는 리포트.</div></div>
+  </div>
+  <div class="box warm">
+    <h4>보상은 외부 제휴 없이 만든다</h4>
+    <p style="margin:0">Hold는 커피 쿠폰을 줬지만 제휴가 필요하고, 쿠폰이 끊기면 동기도 끊긴다. 폰 패치의 보상은 <b>되찾은 시간과 회복된 집중력 그 자체</b>다. 1인 개발로도 운영할 수 있고 오래 간다.</p>
+  </div>
+</section>
+
+<!-- 7. 사용자 흐름 -->
+<section class="page">
+  <h2><span class="no">7</span>사용자 흐름</h2>
+
+  <h3>첫날: 온보딩 (약 5분)</h3>
+  <div class="flow">
+    <div class="st"><b>1. 권한 허용</b>사용 정보 접근, 다른 앱 위에 표시. 왜 필요한지 쉬운 말로 설명</div><div class="ar">›</div>
+    <div class="st"><b>2. 갈망 앱 선택</b>"나를 붙잡는 앱"을 고른다. 차단 대상이 아니라 관찰 대상</div><div class="ar">›</div>
+    <div class="st"><b>3. 진단 설문</b>질문 10개</div><div class="ar">›</div>
+    <div class="st"><b>4. 집중력 측정</b>3분 테스트로 기준점 기록</div><div class="ar">›</div>
+    <div class="st"><b>5. 0단계 시작</b>1주일간 측정 → 유형 카드</div>
+  </div>
+
+  <h3>매일</h3>
+  <div class="flow">
+    <div class="st"><b>갈망 앱을 연다</b>인스타 아이콘 터치</div><div class="ar">›</div>
+    <div class="st"><b>껌 화면</b>유형에 맞는 한 알 + 남은 껌 개수</div><div class="ar">›</div>
+    <div class="st"><b>선택</b>껌 받기 또는 그냥 열기 (둘 다 기록)</div><div class="ar">›</div>
+    <div class="st"><b>밤</b>오늘 되찾은 시간 알림 1회</div>
+  </div>
+
+  <h3>매주 일요일</h3>
+  <div class="flow">
+    <div class="st"><b>주간 리포트</b>잘한 순간, 되찾은 시간</div><div class="ar">›</div>
+    <div class="st"><b>단계 조정</b>AI가 올리기/유지/내리기</div><div class="ar">›</div>
+    <div class="st"><b>집중력 재측정</b>(7·14·28일차)</div><div class="ar">›</div>
+    <div class="st"><b>다음 주 처방</b>새 목표와 껌 개수</div>
+  </div>
+
+  <h3>화면 목록 (MVP)</h3>
+  <table>
+    <tr><th style="width:25%">화면</th><th>내용</th></tr>
+    <tr><td>홈</td><td>현재 단계, 오늘 사용 시간 vs 목표, 남은 껌, 시간 통장 잔액</td></tr>
+    <tr><td>껌 오버레이</td><td>갈망 앱 실행 시 표시. 유형별 콘텐츠, 껌 받기 / 그냥 열기</td></tr>
+    <tr><td>진단 / 유형 카드</td><td>설문, 결과 카드, 공유 이미지 저장</td></tr>
+    <tr><td>집중력 테스트</td><td>3분 지속 주의력 과제, 결과 그래프</td></tr>
+    <tr><td>리포트</td><td>주간 리포트, 회복 타임라인, 위시리스트</td></tr>
+    <tr><td>설정</td><td>갈망 앱 목록, 알림, 데이터 삭제</td></tr>
+  </table>
+</section>
+
+<!-- 8. 설계 원칙 -->
+<section class="page">
+  <h2><span class="no">8</span>삭제당하지 않는 설계 원칙</h2>
+  <p class="lead">목표는 "지우면 손해인 앱"이다. 모든 기능 결정은 아래 다섯 가지를 기준으로 판단한다.</p>
+  <table>
+    <tr><th style="width:28%">삭제하고 싶어지는 이유</th><th style="width:30%">원칙</th><th>구체적인 장치</th></tr>
+    <tr><td>막혀서 답답하다</td><td><b>① 절대 막지 않는다</b></td><td>"그냥 열기"는 항상 한 번의 터치. 멈춤 화면만으로도 효과가 있다는 one sec 연구가 근거</td></tr>
+    <tr><td>앱이 주는 게 없다</td><td><b>② 껌 자체가 즐겁다</b></td><td>껌은 숙제가 아니라 짧은 재미. 쇼츠보다 짧지만 만족스러운 콘텐츠</td></tr>
+    <tr><td>실패하면 죄책감이 든다</td><td><b>③ 벌 대신 용량 조절</b></td><td>경고·빨간 숫자 금지. 리포트는 잘한 것부터. 실패하면 단계만 낮춤</td></tr>
+    <tr><td>지워도 잃을 게 없다</td><td><b>④ 쌓이는 자산</b></td><td>시간 통장, 집중력 그래프, 위시리스트 도장. 쌓일수록 지우기 아까워진다</td></tr>
+    <tr><td>효과를 모르겠다</td><td><b>⑤ 효과를 숫자로</b></td><td>집중력 재측정, 되찾은 시간. "느낌"이 아니라 본인 데이터로 보여준다</td></tr>
+  </table>
+
+  <h3>개발자의 이전 차단 앱과 비교</h3>
+  <table>
+    <tr><th style="width:22%"></th><th>이전에 만든 차단 앱</th><th>폰 패치</th></tr>
+    <tr><td>앱 선택</td><td>차단할 앱을 고른다</td><td>관찰할 "갈망 앱"을 고른다</td></tr>
+    <tr><td>앱을 열면</td><td>차단 화면</td><td>유형별 껌 + "그냥 열기"</td></tr>
+    <tr><td>목표</td><td>사용 금지</td><td>단계적 감량 (−15% → −50%)</td></tr>
+    <tr><td>실패하면</td><td>우회하거나 앱을 삭제</td><td>단계 하향, 다시 시작</td></tr>
+    <tr><td>보상</td><td>없음</td><td>시간 통장, 집중력 회복 그래프</td></tr>
+    <tr><td>AI 역할</td><td>없음</td><td>유형 진단, 껌 생성, 주간 처방</td></tr>
+  </table>
+  <div class="box brand"><p style="margin:0">이 비교 표는 그대로 <b>포트폴리오 스토리</b>가 된다. "직접 차단 앱을 만들어 써보고 실패한 이유를 분석해서, 금지가 아닌 대체 방식으로 다시 설계했다."</p></div>
+</section>
+
+<!-- 9. 기술 구조 -->
+<section class="page">
+  <h2><span class="no">9</span>기술 구조</h2>
+
+  <table>
+    <tr><th style="width:20%">영역</th><th style="width:32%">기술</th><th>역할</th></tr>
+    <tr><td>모바일 앱</td><td><b>React Native (Expo)</b></td><td>화면 전체. 기존 React 경험을 그대로 활용</td></tr>
+    <tr><td>네이티브 모듈</td><td><b>Kotlin</b> (Expo Modules)</td><td>앱 사용량 수집, 갈망 앱 실행 감지, 껌 화면 띄우기</td></tr>
+    <tr><td>백엔드</td><td><b>Spring Boot + MyBatis</b></td><td>회원, 사용 기록, 단계 관리, AI 호출 중계</td></tr>
+    <tr><td>DB</td><td><b>Oracle 21c XE</b></td><td>사용자·일별 사용량·껌 기록·측정 결과</td></tr>
+    <tr><td>AI</td><td><b>Claude API</b></td><td>유형 진단, 껌 콘텐츠 생성, 주간 리포트·처방</td></tr>
+  </table>
+
+  <h3>안드로이드에서 필요한 것</h3>
+  <table>
+    <tr><th style="width:30%">기능</th><th>방법</th></tr>
+    <tr><td>앱별 사용 시간 수집</td><td><code>UsageStatsManager</code> + 사용 정보 접근 권한(<code>PACKAGE_USAGE_STATS</code>). 사용자가 설정에서 직접 켜야 한다</td></tr>
+    <tr><td>갈망 앱 실행 감지</td><td>포그라운드 서비스에서 <code>UsageEvents</code>를 짧은 주기로 확인. 접근성 서비스 방식도 있지만 Play 정책 심사가 까다로워 우선 배제</td></tr>
+    <tr><td>껌 화면 띄우기</td><td>감지 즉시 폰 패치의 껌 Activity를 앞으로 띄운다(또는 다른 앱 위에 표시 권한 사용)</td></tr>
+  </table>
+  <div class="box red">
+    <h4>먼저 확인할 것</h4>
+    <ul style="margin:0">
+      <li><b>Play 스토어 정책:</b> 사용 정보 접근, 포그라운드 서비스, 다른 앱 위 표시 권한은 각각 사용 목적 신고가 필요할 수 있다. 개발 시작 전에 최신 정책을 확인한다.</li>
+      <li><b>iOS는 2단계:</b> Screen Time API(Family Controls)를 쓰려면 Apple에 권한을 따로 신청해 승인받아야 하고, Swift 확장이 필요하다. 원본 사용 데이터를 서버로 보내는 것도 제한된다. 안드로이드로 검증한 뒤 진행한다.</li>
+    </ul>
+  </div>
+
+  <h3>껌은 미리 만들어 둔다 (응답 속도)</h3>
+  <p>앱을 여는 순간 AI를 호출하면 몇 초가 걸려 사용자가 바로 "그냥 열기"를 누른다. 그래서 <b>매일 밤 서버가 다음 날 껌 10~15개를 유형에 맞게 미리 생성</b>해서 폰에 내려받아 둔다. 껌 화면은 인터넷 없이도 즉시 뜬다.</p>
+</section>
+
+<!-- 10. 데이터 · AI -->
+<section class="page">
+  <h2><span class="no">10</span>데이터 · AI 설계</h2>
+
+  <h3>주요 테이블 (Oracle)</h3>
+  <table>
+    <tr><th style="width:24%">테이블</th><th>주요 컬럼</th></tr>
+    <tr><td>USERS</td><td>user_id, nickname, craving_type(주 유형), sub_type, stage(0~3), baseline_min, created_at</td></tr>
+    <tr><td>CRAVING_APPS</td><td>user_id, package_name, app_label, active_yn</td></tr>
+    <tr><td>DAILY_USAGE</td><td>user_id, use_date, package_name, minutes, open_count, night_minutes</td></tr>
+    <tr><td>GUM</td><td>gum_id, user_id, craving_type, gum_kind(이야기/퀴즈/연결/첫단계/정리), content_json, target_date</td></tr>
+    <tr><td>GUM_EVENT</td><td>event_id, user_id, gum_id, package_name, action(GUM/OPEN), event_at</td></tr>
+    <tr><td>FOCUS_TEST</td><td>user_id, test_day(0/7/14/28), accuracy, reaction_ms, score</td></tr>
+    <tr><td>WEEKLY_PLAN</td><td>user_id, week_no, stage, target_min, gum_limit, ai_report, decision(UP/KEEP/DOWN)</td></tr>
+    <tr><td>WISHLIST</td><td>user_id, title, done_yn, done_at</td></tr>
+  </table>
+
+  <h3>AI가 하는 일</h3>
+  <table>
+    <tr><th style="width:22%">작업</th><th style="width:15%">시점</th><th>입력 → 출력</th></tr>
+    <tr><td>갈망 유형 진단</td><td>0단계 종료</td><td>설문 + 7일 사용 패턴 → 주/보조 유형, 취약 시간대, 결과 카드 문구 (JSON)</td></tr>
+    <tr><td>껌 생성</td><td>매일 밤 (배치)</td><td>유형 + 최근 반응(어떤 껌을 받고 어떤 걸 넘겼는지) → 다음 날 껌 10~15개</td></tr>
+    <tr><td>주간 처방</td><td>일요일</td><td>목표 대비 실제 사용, 껌/그냥열기 비율 → 단계 결정 + 칭찬 먼저 쓴 리포트</td></tr>
+  </table>
+  <div class="code">// 주간 처방 응답 예시 (JSON 형식으로 받아 그대로 저장)
+{ "decision": "KEEP", "nextTargetMin": 85, "gumLimit": 8,
+  "bestMoment": "수요일 밤 11시, 유튜브를 3번 열려다 껌으로 넘겼어요.",
+  "message": "1단계를 한 주 더 해볼게요. 목표에 거의 다 왔어요." }</div>
+
+  <h3>개인정보 원칙</h3>
+  <ul>
+    <li>서버에는 <b>앱별 시간과 횟수만</b> 보낸다. 화면 내용이나 메시지는 수집하지 않는다.</li>
+    <li>AI에 보내는 데이터는 닉네임 없이 숫자와 유형만 보낸다.</li>
+    <li>설정에서 내 데이터 전체 삭제 기능을 제공한다.</li>
+  </ul>
+</section>
+
+<!-- 11. 로드맵 -->
+<section class="page">
+  <h2><span class="no">11</span>개발 로드맵 (1인 기준, 약 10주)</h2>
+  <table>
+    <tr><th style="width:14%">주차</th><th style="width:28%">목표</th><th>할 일</th></tr>
+    <tr><td class="c">1–2</td><td><b>기술 검증</b> (가장 위험한 부분 먼저)</td><td>Expo + Kotlin 모듈로 사용량 읽기, 갈망 앱 실행 감지 → 껌 화면 띄우기 프로토타입. Play 정책 확인</td></tr>
+    <tr><td class="c">3</td><td>백엔드 기반</td><td>Spring Boot + Oracle 테이블, 회원/갈망 앱/일별 사용량 API</td></tr>
+    <tr><td class="c">4</td><td>0단계 + 진단</td><td>온보딩, 진단 설문, Claude 유형 진단, 결과 카드·공유 이미지</td></tr>
+    <tr><td class="c">5–6</td><td><b>껌</b></td><td>야간 껌 생성 배치, 껌 내려받기·저장, 유형별 껌 화면 4종, 이벤트 기록</td></tr>
+    <tr><td class="c">7</td><td>패치</td><td>단계 관리, 주간 처방 배치, 목표·남은 껌 표시</td></tr>
+    <tr><td class="c">8</td><td>당근</td><td>시간 통장, 위시리스트, 집중력 테스트, 회복 그래프</td></tr>
+    <tr><td class="c">9–10</td><td><b>본인 실험 + 다듬기</b></td><td>개발자 본인이 2주 이상 사용. 버그 수정, 껌 품질 개선, 지인 5~10명 베타</td></tr>
+  </table>
+
+  <h3>MVP에 넣지 않는 것</h3>
+  <ul>
+    <li>iOS 버전 (안드로이드 검증 후)</li>
+    <li>친구·그룹 기능 (같이 내려놓기 방 등은 2차)</li>
+    <li>외부 보상 제휴</li>
+  </ul>
+
+  <div class="box brand">
+    <h4>포트폴리오에서 보여줄 것</h4>
+    <ul style="margin:0">
+      <li><b>문제 → 실패 경험 → 재설계</b>의 기획 흐름 (2·8장)</li>
+      <li>네이티브 모듈 + React Native + Spring Boot를 연결한 <b>풀스택</b> 구조</li>
+      <li>Claude API를 <b>배치 생성 + 구조화된 JSON</b>으로 쓴 실무형 AI 설계</li>
+      <li>개발자 본인의 <b>2주 실험 결과</b>: 사용 시간 변화와 집중력 회복 그래프</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 12. 리스크 · 지표 -->
+<section class="page">
+  <h2><span class="no">12</span>리스크 · 성공 지표</h2>
+
+  <h3>리스크와 대응</h3>
+  <table>
+    <tr><th style="width:30%">리스크</th><th>대응</th></tr>
+    <tr><td>Play 스토어가 권한 사용을 거절</td><td>1–2주차에 정책 먼저 확인. 접근성 서비스는 쓰지 않음. 최악의 경우 APK 직접 배포로 포트폴리오 시연</td></tr>
+    <tr><td>앱 실행 감지가 늦어 껌이 늦게 뜸</td><td>감지 주기 조정, 껌을 폰에 미리 저장. 0.5초 안에 뜨는지 실기기로 측정</td></tr>
+    <tr><td>배터리 소모</td><td>갈망 앱이 실행될 때만 확인 주기를 짧게 하고 나머지는 길게</td></tr>
+    <tr><td>껌이 재미없어 "그냥 열기"만 누름</td><td>껌별 선택률을 기록해 AI가 다음 날 껌을 조정. 선택률 낮은 종류는 줄임</td></tr>
+    <tr><td>껌이 새로운 중독이 됨</td><td>단계별 껌 개수 감량. 4주차 이후 "껌 없는 날" 도전</td></tr>
+    <tr><td>집중력 테스트 학습 효과 (반복하면 점수가 오름)</td><td>회차마다 이미지 순서를 바꾸고, 결과는 "참고용"으로 표시해 과장하지 않음</td></tr>
+    <tr><td>AI 비용</td><td>껌은 하루 1회 배치로 묶어서 생성, 가벼운 모델 사용. 진단·주간 처방만 상위 모델</td></tr>
+  </table>
+
+  <h3>성공 지표</h3>
+  <div class="grid2">
+    <div class="card"><div class="t">계속 쓰는가 (가장 중요)</div><div class="s">4주 후에도 앱이 설치되어 있는 비율. 차단 앱의 실패 지점이 "삭제"였으므로 이게 핵심 지표다.</div></div>
+    <div class="card"><div class="t">껌이 통하는가</div><div class="s">갈망 앱을 열었을 때 "껌 받기"를 고른 비율. 주차별로 추적한다.</div></div>
+    <div class="card"><div class="t">줄었는가</div><div class="s">기준선 대비 갈망 앱 사용 시간 감소율.</div></div>
+    <div class="card"><div class="t">회복됐는가</div><div class="s">0일 대비 14·28일 집중력 점수 변화.</div></div>
+  </div>
+
+  <h3>다음 결정 사항</h3>
+  <ol>
+    <li>서비스 이름 확정 (폰 패치 / 도파민 패치 / 그 외)</li>
+    <li>1–2주차 기술 검증부터 시작할지 결정</li>
+    <li>껌 콘텐츠 톤 (유머형 / 담백형) 정하기</li>
+  </ol>
+  <p class="small" style="margin-top:6mm">출처: 과기정통부·NIA 2025 스마트폰 과의존 실태조사(보도 인용) · PNAS Nexus 2025 모바일 인터넷 차단 연구(NPR 등 보도 인용) · one sec 필드 연구 및 Haliburton et al., CHI 2024 · 각 앱 App Store·공식 페이지 설명. 2차 보도를 인용한 수치는 원문 확인이 필요하다.</p>
+</section>
+
+</body>
+</html>
