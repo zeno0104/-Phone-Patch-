@@ -1,0 +1,368 @@
+<title>폰 패치 v3 초안</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, cute and bouncy, but a real plan
+   IDEA 짠이의 통장: a piggy-bank pet's bankbook, money words for phone habits
+   PICTURE 짠이 beside a phone showing the "결제 승인" overlay at 1am
+   COLOUR white ground, bubblegum pink lead, mint support, coin yellow accent
+   TYPE Jua display + Noto Sans KR text
+   LAYOUT title over a wide scene (phone + 짠이); phone: title, scene, then sections */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1b1219);--ink:light-dark(#2b1a23,#fbeef3);--muted:light-dark(#7b5a69,#cdb0bd);--pink:#ff6f91;--pinkd:light-dark(#d93a64,#ff8fab);--blush:light-dark(#ffe4eb,#3a1f2d);--soft:light-dark(#fff3f6,#26171f);--line:light-dark(#f2d2dc,#4b3141);--mint:light-dark(#0f9e7b,#3fd9b0);--mintbg:light-dark(#dcf7ee,#123129);--coin:#ffc53d;--coinbg:light-dark(#fff3cf,#3a2e10)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3,.disp{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.15;margin:0}
+h1{font-size:clamp(34px,5.2vw,52px)}
+h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:10px}
+h3{font-size:21px;margin-bottom:6px}
+p{margin:0 0 10px}
+.lead{font-size:18px;max-width:46em;color:var(--ink)}
+.muted{color:var(--muted)}
+.hero{background:var(--blush);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.6rem)}
+.tag{display:inline-block;font-size:14px;font-weight:700;color:var(--pinkd);margin-bottom:8px}
+.scene{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;margin-top:28px}
+.phone{background:#141016;border-radius:38px;padding:12px;box-shadow:0 0 0 2px #2c2430 inset;max-width:300px;width:100%;justify-self:center}
+.screen{border-radius:28px;background:#2a2430;min-height:520px;position:relative;overflow:hidden;color:#fff;font-size:14px}
+.status{display:flex;justify-content:space-between;padding:10px 20px 0;font-size:13px;color:#e9dfe6}
+.feed{position:absolute;inset:36px 12px 12px;display:grid;gap:8px;opacity:.35}
+.feed i{display:block;border-radius:14px;background:#5a4f60}
+.feed i:nth-child(1){height:210px}.feed i:nth-child(2){height:150px}.feed i:nth-child(3){height:90px}
+.card{position:absolute;left:12px;right:12px;bottom:14px;background:#fff;color:#2b1a23;border-radius:24px;padding:16px 16px 14px;text-align:left}
+.card .face{width:62px;height:62px;margin:-46px auto 4px;display:block}
+.card .disp{font-size:20px;text-align:center}
+.bill{margin:10px 0;border-top:1.5px dashed #f2c9d5;border-bottom:1.5px dashed #f2c9d5;padding:8px 2px;font-size:14px}
+.bill div{display:flex;justify-content:space-between;gap:8px}
+.bill b{white-space:nowrap}
+.btns{display:grid;gap:8px}
+.btn{border:0;border-radius:16px;padding:12px;font:700 15px "Noto Sans KR",sans-serif;cursor:pointer;transition:transform .12s}
+.btn:active{transform:scale(.95)}
+.btn.go{background:var(--pink);color:#fff;box-shadow:0 4px 0 #d93a64}
+.btn.stay{background:#f4eef1;color:#6b5260}
+.pal{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;align-items:center}
+.big{width:min(300px,100%);justify-self:center}
+.bubble{background:var(--bg);border:2px solid var(--line);border-radius:22px;padding:14px 18px;font-size:17px;position:relative;max-width:30em}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin-top:20px}
+.fact{background:var(--bg);border-radius:18px;padding:14px 16px;border:1.5px solid var(--line)}
+.fact b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:22px;color:var(--pinkd)}
+@media(prefers-reduced-motion:no-preference){.bounce{animation:bob 2.4s ease-in-out infinite;transform-origin:50% 100%}}
+@keyframes bob{0%,100%{transform:translateY(0) scale(1,1)}45%{transform:translateY(-10px) scale(.98,1.02)}55%{transform:translateY(-10px) scale(.98,1.02)}90%{transform:translateY(0) scale(1.04,.96)}}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.box{background:var(--soft);border-radius:20px;padding:18px 20px}
+.box ul{margin:6px 0 0;padding-left:20px}
+.box li{margin-bottom:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:700}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.hi{background:var(--mintbg);color:var(--mint)}
+.mid{background:var(--coinbg);color:light-dark(#8a6200,#ffd66e)}
+.lo{background:var(--soft);color:var(--muted)}
+.mkt{display:grid;gap:10px;margin-top:14px}
+.row{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:14px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--soft);border-radius:99px;padding:3px 11px;font-size:14px}
+.loop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px;position:relative}
+.stop{background:var(--soft);border-radius:22px;padding:16px 18px;position:relative}
+.stop svg{width:72px;height:72px;display:block;margin-bottom:6px}
+.when{font-size:14px;font-weight:700;color:var(--pinkd)}
+.moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:18px}
+.mood{text-align:center;background:var(--soft);border-radius:20px;padding:14px 10px}
+.mood svg{width:84px;height:84px}
+.mood .when{display:block;margin:4px 0}
+.mood p{font-size:15px;margin:0}
+.dict td:first-child{white-space:nowrap;font-weight:700}
+.coin{color:light-dark(#8a6200,#ffd66e);font-weight:700;white-space:nowrap}
+.dec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.dec .box b{color:var(--pinkd)}
+.src{font-size:14px;columns:2;column-gap:28px}
+.src a{color:var(--muted);overflow-wrap:anywhere}
+.src li{break-inside:avoid;margin-bottom:4px}
+a{color:var(--pinkd)}
+@media(max-width:900px){.loop{grid-template-columns:repeat(2,minmax(0,1fr))}.moods{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.scene{grid-template-columns:minmax(0,1fr)}.split,.dec{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr);gap:6px}.src{columns:1}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--muted);font-size:13px;font-weight:700}.moods{grid-template-columns:repeat(2,minmax(0,1fr))}.loop{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<section class="band hero">
+  <div class="in">
+    <span class="tag">폰 패치 기획서 v3 초안 · 2026-11-30</span>
+    <h1>폰을 아낀 만큼<br>짠이의 꿈이 자라요</h1>
+    <p class="lead" style="margin-top:14px">v2의 공생 원칙(막지 않고, 잠 선·멈춤 선만 본다)은 그대로 둬요. 그 위에 <b>돈 아끼기 언어</b>와 <b>저금통 펫 '짠이'</b>를 얹어요. 아낀 시간은 짠이의 꿈 적금이 되고, 선을 넘으면 짠이가 화내는 대신 걱정해요.</p>
+    <div class="scene">
+      <div class="phone" aria-label="잠 선을 넘었을 때 뜨는 결제 승인 화면 예시">
+        <div class="screen">
+          <div class="status"><span>오전 1:12</span><span>릴스 앱 사용 중</span></div>
+          <div class="feed"><i></i><i></i><i></i></div>
+          <div class="card">
+            <svg class="face" viewBox="0 0 120 120" data-mood="sleepy"></svg>
+            <div class="disp">심야 결제 알림</div>
+            <div class="bill">
+              <div><span>릴스 앱 연속 사용</span><b>52분</b></div>
+              <div><span>심야 할증 (잠 선 이후)</span><b>×1.5</b></div>
+              <div><span>짠이 상태</span><b>졸려서 기다리는 중</b></div>
+            </div>
+            <div class="btns">
+              <button class="btn go" id="sleepBtn">폰 재우고 꿈 적금 시작</button>
+              <button class="btn stay" id="stayBtn">조금만 더 볼게</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pal">
+        <svg class="big bounce" viewBox="0 0 120 120" data-mood="happy" id="heroPal" style="grid-column:1/-1"></svg>
+        <div class="bubble" id="heroSay" style="grid-column:1/-1">"그냥 계속 봐도 돼. 근데 지금 자면 내일 아침에 부산 바다 엽서 한 장 더 가까워져!"</div>
+        <div class="facts" style="grid-column:1/-1">
+          <div class="fact"><b>막지 않음</b>어떤 버튼을 눌러도 앱은 열려요. 짠(저금)은 줄지 않아요.</div>
+          <div class="fact"><b>짠이의 꿈</b>아낀 시간이 쌓이면 짠이가 여행을 떠나 엽서를 보내요.</div>
+          <div class="fact"><b>걱정하는 펫</b>선을 넘으면 짠이가 졸린 채로 기다리다 먼저 잠들어요.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2>v2에서 무엇이 바뀌나</h2>
+    <p class="muted">뼈대는 남기고 겉옷과 동기만 바꿔요. 이미 만든 온보딩 4화면도 대부분 그대로 써요.</p>
+    <div class="split">
+      <div class="box"><h3>그대로 가는 것</h3><ul>
+        <li>공생 원칙: 막지 않고, 언제나 '그냥 열기'를 허용해요</li>
+        <li>🌙 잠 선 + 🔁 멈춤 선, 선을 넘을 때만 개입해요</li>
+        <li>안드로이드 우선, UsageStats(queryEvents)로 세션 계산</li>
+        <li>온보딩: 시작 · 권한 · 갈망 앱 고르기 · 선 정하기</li>
+        <li>Expo + Kotlin 모듈, Spring Boot + Oracle, Claude API</li>
+      </ul></div>
+      <div class="box"><h3>바뀌는 것</h3><ul>
+        <li>톤: 차분한 기록장 → 통통 튀는 캐릭터와 돈 언어</li>
+        <li>껌 → 결제 승인 화면에서 '취소'하면 짠이가 대신 할 일을 하나 제안해요</li>
+        <li>회복 그래프 → 짠이의 꿈 적금과 여행 엽서 수집</li>
+        <li>당근이 '나를 위해'에서 '짠이를 위해'로 바뀌어요</li>
+        <li>갈망 유형 진단은 후순위(2차)로 내려요</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--soft)">
+  <div class="in">
+    <h2>시장에 이미 있는 것</h2>
+    <p class="muted">2026-11-30 검색으로 40여 개 앱을 확인했어요. 펫과 '시간은 돈'은 둘 다 붐비지만, 둘을 잇는 방식에는 빈자리가 있어요.</p>
+    <div class="mkt">
+      <div class="row"><h3>펫 키우기 (포화)</h3><div><div class="chips"><span class="chip">Yeti (기분 5단계, 안 막음)</span><span class="chip">Palli</span><span class="chip">Uuumi</span><span class="chip">Habitopia</span><span class="chip">Nova</span><span class="chip">Birdy</span><span class="chip">Offline Pets</span><span class="chip">PausePet</span><span class="chip">Zenpaw (코인으로 먹이)</span><span class="chip">Pocket Kado (수면 동기화)</span><span class="chip">SleepDawg</span><span class="chip">Curtail (안드로이드)</span><span class="chip">도파민 디톡스 (국내)</span></div><p class="muted" style="margin-top:8px">대부분 iOS 전용이고, 펫이 행복해지거나 레벨업하는 데서 끝나요.</p></div></div>
+      <div class="row"><h3>시간은 돈 (많음)</h3><div><div class="chips"><span class="chip">Affluence (시간 지갑·장부)</span><span class="chip">Time Wallet</span><span class="chip">BuckTime (아동, 시간대별 2배)</span><span class="chip">PapaTime (아동 '시간 사기')</span><span class="chip">Pay Attention (실제 돈 청구)</span><span class="chip">ScrollControl (가상 저금)</span><span class="chip">Time Debt (내일 시간 빌리기, 이자 없음)</span></div></div></div>
+      <div class="row"><h3>잔소리·로스트</h3><div class="chips"><span class="chip">Screenfine</span><span class="chip">Zario</span><span class="chip">Jettie</span><span class="chip">Feed Autopsy (캡처 로스트)</span><span class="chip">Cleo (금융, 로스트/하이프 모드)</span></div></div>
+      <div class="row"><h3>친구가 승인</h3><div class="chips"><span class="chip">Friend Controls</span><span class="chip">PeerPause</span><span class="chip">Snitch</span></div></div>
+      <div class="row"><h3>여는 순간 개입</h3><div class="chips"><span class="chip">one sec</span><span class="chip">Scrollstice (나중에 다시 알림)</span><span class="chip">TimePet (앱 위 픽셀 펫)</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2>섞어서 나온 아이디어 9개</h2>
+    <p class="muted">'이미 있는 것'에 '검색으로 못 찾은 것'을 붙였어요. 새로움은 검색 범위 안에서의 판단이에요.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>아이디어</th><th>이미 있는 것</th><th>여기서 새로운 점</th><th>새로움</th></tr></thead>
+      <tbody>
+        <tr><td data-l="아이디어"><b>① 짠이의 꿈 적금 + 여행 엽서</b></td><td data-l="이미 있음">펫 레벨업, 기다리는 여행 게임 장르</td><td data-l="새로움">내가 아낀 시간으로 <b>펫이 자기 꿈</b>(부산 바다, 제주 귤밭)을 이뤄요. 만기가 되면 여행을 떠나 엽서를 보내요</td><td data-l="판단"><span class="pill hi">높음</span></td></tr>
+        <tr><td data-l="아이디어"><b>② 결제 승인 오버레이</b></td><td data-l="이미 있음">one sec·Scrollstice 개입, 아동용 '시간 사기'</td><td data-l="새로움">선을 넘으면 앱 위에 짠이가 카드 단말기를 들고 나타나요. 성인용 결제 화면 문법이에요. iOS는 못 하고 안드로이드만 가능해요</td><td data-l="판단"><span class="pill hi">높음</span></td></tr>
+        <tr><td data-l="아이디어"><b>③ 걱정 5단계, 끝은 '먼저 잠듦'</b></td><td data-l="이미 있음">Yeti·Palli 기분 5단계, Pocket Kado 수면 동기화</td><td data-l="새로움">화내거나 죽지 않아요. 짠이는 졸린 채 기다리다 "먼저 잘게, 너무 늦지 마" 하고 잠들어요. 죄책감 대신 짠함이에요</td><td data-l="판단"><span class="pill mid">중간</span></td></tr>
+        <tr><td data-l="아이디어"><b>④ 어젯밤 영수증</b></td><td data-l="이미 있음">Affluence 장부, Feed Autopsy 로스트</td><td data-l="새로움">아침에 편의점 영수증 모양으로 받아요. 심야 할증 줄과 짠이의 한 줄 평이 있고, 공유하기 좋아요</td><td data-l="판단"><span class="pill mid">중간</span></td></tr>
+        <tr><td data-l="아이디어"><b>⑤ 짠이 저금통 (몸이 잔고)</b></td><td data-l="이미 있음">Zenpaw 코인 먹이, Offline Pets 간식</td><td data-l="새로움">짠이 자체가 저금통이라 짠이 쌓일수록 통통해져요. 통통 튀는 UI와 바로 맞아요</td><td data-l="판단"><span class="pill mid">중간</span></td></tr>
+        <tr><td data-l="아이디어"><b>⑥ 심야 할증</b></td><td data-l="이미 있음">BuckTime (아동, 정해진 시간 2배)</td><td data-l="새로움">택시 심야 할증처럼 한국인이 바로 알아듣는 표현이에요. 영수증에만 찍히고 잔고는 줄지 않아요</td><td data-l="판단"><span class="pill mid">중간</span></td></tr>
+        <tr><td data-l="아이디어"><b>⑦ 폰 재우기</b></td><td data-l="이미 있음">Dream:ON 엎어두기</td><td data-l="새로움">"재우기" 버튼 하나로 밤 의식을 만들어요. 그 순간부터 꿈 적금 입금이 시작돼요</td><td data-l="판단"><span class="pill mid">중간</span></td></tr>
+        <tr><td data-l="아이디어"><b>⑧ 짠이 거지방 (2차)</b></td><td data-l="이미 있음">Friend Controls·PeerPause 친구 승인</td><td data-l="새로움">"릴스 10분 봐도 돼요?" 하고 물으면 친구 짠이들이 "물 드세요" 스티커로 답해요. 한국식 놀이 톤이에요</td><td data-l="판단"><span class="pill mid">중간</span></td></tr>
+        <tr><td data-l="아이디어"><b>⑨ 시간 할부 (2차)</b></td><td data-l="이미 있음">Time Debt 내일 시간 빌리기 (이자 없음)</td><td data-l="새로움">"3개월 할부"처럼 내일 걸 당겨 쓰고 이자가 붙는 개그예요. 복잡해서 2차로 미뤄요</td><td data-l="판단"><span class="pill lo">낮음</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--blush)">
+  <div class="in">
+    <h2>추천 조합: 짠이의 하루</h2>
+    <p>①②③④⑤⑥⑦을 하나의 하루로 묶었어요. 펫은 이미 많지만, <b>내 절제가 펫의 꿈이 되는 구조</b>와 <b>안드로이드에서만 되는 결제 승인 오버레이</b>는 검색에서 찾지 못했어요. 여기가 차별점이에요.</p>
+    <div class="loop" id="loop"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2>짠이의 걱정 5단계</h2>
+    <p class="muted">짠이는 화내지 않고 죽지도 않아요. 걱정이 가장 커지면 졸다가 먼저 잠들어요. 다음 날 아침엔 다시 웃으며 맞아줘요.</p>
+    <div class="moods" id="moods"></div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--soft)">
+  <div class="in">
+    <h2>폰 행동을 돈 언어로 바꾼 사전</h2>
+    <p class="muted">단위는 '짠'이에요. 원칙은 하나, <b>짠은 모이기만 하고 줄지 않아요.</b> 빼앗는 순간 앱을 지우게 되니까요.</p>
+    <div class="scroll"><table class="stack dict">
+      <thead><tr><th>폰에서 일어난 일</th><th>짠이 통장에 찍히는 말</th><th>짠</th></tr></thead>
+      <tbody>
+        <tr><td data-l="일">선 안쪽 평소 사용</td><td data-l="통장">생활비. 세지도, 평가하지도, 알리지도 않아요 (v2 원칙 1)</td><td data-l="짠"><span class="coin">0</span></td></tr>
+        <tr><td data-l="일">멈춤 선을 넘음</td><td data-l="통장">연속 결제 알림 (오버레이)</td><td data-l="짠"><span class="coin">0</span></td></tr>
+        <tr><td data-l="일">알림에서 '취소'</td><td data-l="통장">결제 취소, 짠이가 대신 할 일 하나 제안</td><td data-l="짠"><span class="coin">+10</span></td></tr>
+        <tr><td data-l="일">잠 선 이후 사용</td><td data-l="통장">심야 할증 ×1.5 (영수증에만 표시)</td><td data-l="짠"><span class="coin">0</span></td></tr>
+        <tr><td data-l="일">폰 재우기 → 기상까지 안 씀</td><td data-l="통장">꿈 적금 입금, 1분에 1짠</td><td data-l="짠"><span class="coin">+1/분</span></td></tr>
+        <tr><td data-l="일">꿈 적금 목표 달성</td><td data-l="통장">만기! 짠이가 여행을 떠나요</td><td data-l="짠"><span class="coin">엽서 1장</span></td></tr>
+        <tr><td data-l="일">매일 아침</td><td data-l="통장">어젯밤 영수증 + 짠이 한 줄 평</td><td data-l="짠"><span class="coin">-</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2>통통 튀는 UI 원칙</h2>
+    <div class="split">
+      <div class="box"><h3>움직임</h3><ul>
+        <li>모든 버튼은 눌리면 살짝 찌그러졌다 튀어 올라요 (스프링, react-native-reanimated)</li>
+        <li>짠이 들어갈 때 동전이 짠이 머리 구멍으로 떨어지고 짤랑 햅틱 (expo-haptics)</li>
+        <li>짠이는 가만히 있을 때도 숨 쉬듯 통통 튀어요</li>
+        <li>움직임 줄이기 설정을 켜면 전부 멈춰요</li>
+      </ul></div>
+      <div class="box"><h3>모양과 색</h3><ul>
+        <li>모서리는 전부 둥글게, 버튼 아래에는 진한 그림자 띠 (눌리는 사탕 느낌)</li>
+        <li>버블검 핑크가 주인공, 민트는 '잘했어', 동전 노랑은 짠에만 써요</li>
+        <li>제목 글꼴은 둥근 손글씨 계열(예: Jua), 본문은 읽기 쉬운 고딕</li>
+        <li>짠이는 도형 몇 개로 그려서 1인 개발로도 표정을 늘릴 수 있게 해요</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--soft)">
+  <div class="in">
+    <h2>MVP 범위와 기술</h2>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>순서</th><th>만들 것</th><th>기술 포인트</th></tr></thead>
+      <tbody>
+        <tr><td data-l="순서">1</td><td data-l="만들 것">사용량 모듈 + 짠이 홈 (통장 잔고)</td><td data-l="기술">Kotlin Expo 모듈, queryEvents로 세션 계산. 가짜 데이터 스텁 교체</td></tr>
+        <tr><td data-l="순서">2</td><td data-l="만들 것">결제 승인 오버레이</td><td data-l="기술">포그라운드 서비스 + '다른 앱 위에 표시' 권한. Android 14 이상은 서비스 타입 선언 필요. 1주차에 기술 검증</td></tr>
+        <tr><td data-l="순서">3</td><td data-l="만들 것">폰 재우기 + 꿈 적금 + 아침 영수증</td><td data-l="기술">잠 선~기상 사이 사용 이벤트로 계산. 이때부터 본인 실사용 시작</td></tr>
+        <tr><td data-l="순서">4</td><td data-l="만들 것">걱정 5단계 표정 + 만기 여행 엽서</td><td data-l="기술">엽서 그림은 미리 그린 5장, 문구는 처음엔 템플릿</td></tr>
+        <tr><td data-l="순서">5</td><td data-l="만들 것">AI 한 줄 평·엽서 문구</td><td data-l="기술">Spring Boot 경유 Claude API. 앱 이름과 분 단위 요약만 보내요</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2>위험과 대응</h2>
+    <div class="split">
+      <div class="box"><h3>"또 펫 앱이네?"</h3><p>첫인상에서 묻혀요. 스토어 첫 문장과 첫 화면을 펫이 아니라 <b>꿈 적금과 엽서</b>로 시작해요.</p></div>
+      <div class="box"><h3>오버레이 권한이 무서워 보임</h3><p>권한 화면에서 "막으려는 게 아니라 짠이가 말 걸려고"라고 설명하고, 거절해도 알림으로 대신 동작하게 해요.</p></div>
+      <div class="box"><h3>다시 '금지 앱'이 됨</h3><p>짠 차감 없음, 할증은 표현만, 그냥 열기 항상 허용. 이 세 가지를 설계 원칙으로 박아둬요.</p></div>
+      <div class="box"><h3>캐릭터 그림 작업량</h3><p>짠이는 SVG 도형 조합으로 그려요. 표정은 눈과 입만 바꾸고, 엽서는 5장부터 시작해요.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--blush)">
+  <div class="in">
+    <h2>정해야 할 것</h2>
+    <div class="dec">
+      <div class="box" style="background:var(--bg)"><b>1. 이름과 캐릭터</b><p>'짠이'로 갈까요? 짠돌이의 짠, 걱정될 때 '짠하다', 축하할 때 '짠!'을 다 담았어요. 저금통 돼지 모양이 괜찮은지도요.</p></div>
+      <div class="box" style="background:var(--bg)"><b>2. 첫 꿈 만기 길이</b><p>첫 엽서는 빨리 받아야 붙어요. 3일(약 1,200짠)을 추천하고, 그다음 꿈부터 길게 늘려요.</p></div>
+      <div class="box" style="background:var(--bg)"><b>3. 앱 이름</b><p>'폰 패치'를 유지할지, 짠이 중심 이름(예: 짠이 통장)으로 바꿀지요.</p></div>
+      <div class="box" style="background:var(--bg)"><b>4. 2차 기능</b><p>짠이 거지방(친구)과 시간 할부를 로드맵에 넣을지요.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h3>출처 (2026-11-30 검색)</h3>
+    <ul class="src">
+      <li><a href="https://apps.apple.com/us/app/-/id6759967841">Yeti: Screen Time Pet</a></li>
+      <li><a href="https://apps.apple.com/app/id6757571736">Palli</a></li>
+      <li><a href="https://apps.apple.com/app/id6759179018">Uuumi</a></li>
+      <li><a href="https://apps.apple.com/gb/app/offline-pets/id6737597741">Offline Pets</a></li>
+      <li><a href="https://apps.apple.com/us/app/pausepet/id6761550085">PausePet</a></li>
+      <li><a href="https://play.google.com/store/apps/details?id=com.curtail.app&amp;hl=en_US">Curtail (Google Play)</a></li>
+      <li><a href="https://www.producthunt.com/p/zenpaw-focus-timer-cute-pet">Zenpaw</a></li>
+      <li><a href="https://apps.apple.com/kh/app/id1610372194?l=en-gb">Pocket Kado</a></li>
+      <li><a href="https://apps.apple.com/kr/app/%EB%8F%84%ED%8C%8C%EB%AF%BC-%EB%94%94%ED%86%A1%EC%8A%A4-%EC%95%B1-%EC%9E%A0%EA%B8%88-%EC%95%84%EB%B0%94%ED%83%80-%ED%82%A4%EC%9A%B0%EA%B8%B0/id6480446217">도파민 디톡스</a></li>
+      <li><a href="https://apps.apple.com/sa/app/affluence-time-wallet/id6760613541">Affluence: Time Wallet</a></li>
+      <li><a href="https://socialdad.ca/2026/11/19/bucktime-review-the-canadian-app-that-pays-kids-to-put-the-screen-down/">BuckTime 리뷰</a></li>
+      <li><a href="https://apps.apple.com/app/id6761041516">PapaTime</a></li>
+      <li><a href="https://www.payattentionapp.co/">Pay Attention</a></li>
+      <li><a href="https://time-debt-app-blocker.rork.app/how-it-works.html">Time Debt</a></li>
+      <li><a href="https://alternativeto.net/software/screenfine/about/">Screenfine</a></li>
+      <li><a href="https://dev.to/jeanmmayer/show-dev-i-turned-screen-time-reports-into-3d-trophies-4hf0">Feed Autopsy</a></li>
+      <li><a href="https://www.trendhunter.com/trends/ai-powered-budgeting-app">Cleo 로스트/하이프 모드</a></li>
+      <li><a href="https://apps.apple.com/app/id6651826679">Friend Controls</a></li>
+      <li><a href="https://apps.apple.com/app/id6754638744">PeerPause</a></li>
+      <li><a href="https://itch.io/t/6951210/timepet-a-pixel-pet-that-tracks-your-screen-time">TimePet</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Travel_Frog">여행 개구리 (장르 참고)</a></li>
+      <li><a href="https://www.ytn.co.kr/_ln/0102_202305290718274564">거지방 보도 (YTN)</a></li>
+      <li><a href="https://abc11.com/4381404/">주인 폰 사용과 반려견 보도 (근거 약함)</a></li>
+    </ul>
+  </div>
+</section>
+
+<script>
+{
+  const P='#ff6f91',PL='#ffb3c5',PD='#d93a64',INK='#3a1d2a';
+  const eyes={
+    happy:'<path d="M38 58q6-7 12 0M70 58q6-7 12 0" stroke="'+INK+'" stroke-width="4" fill="none" stroke-linecap="round"/>',
+    calm:'<circle cx="44" cy="57" r="5.5" fill="'+INK+'"/><circle cx="76" cy="57" r="5.5" fill="'+INK+'"/><circle cx="46" cy="55" r="1.8" fill="#fff"/><circle cx="78" cy="55" r="1.8" fill="#fff"/>',
+    worry:'<circle cx="44" cy="59" r="5.5" fill="'+INK+'"/><circle cx="76" cy="59" r="5.5" fill="'+INK+'"/><circle cx="46" cy="57" r="1.8" fill="#fff"/><circle cx="78" cy="57" r="1.8" fill="#fff"/><path d="M36 51l13-5M84 51l-13-5" stroke="'+INK+'" stroke-width="3.5" stroke-linecap="round"/>',
+    sleepy:'<path d="M38 59h12M70 59h12" stroke="'+INK+'" stroke-width="4" stroke-linecap="round"/><path d="M36 54l12-3M84 54l-12-3" stroke="'+INK+'" stroke-width="3" stroke-linecap="round"/>',
+    asleep:'<path d="M38 57q6 6 12 0M70 57q6 6 12 0" stroke="'+INK+'" stroke-width="4" fill="none" stroke-linecap="round"/>'
+  };
+  const mouth={
+    happy:'<path d="M54 88q6 7 12 0" stroke="'+INK+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>',
+    calm:'<path d="M55 88q5 4 10 0" stroke="'+INK+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>',
+    worry:'<path d="M53 91q3.5-4 7 0t7 0" stroke="'+INK+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>',
+    sleepy:'<ellipse cx="60" cy="90" rx="4.5" ry="5.5" fill="'+INK+'"/>',
+    asleep:'<path d="M56 89h8" stroke="'+INK+'" stroke-width="3.5" stroke-linecap="round"/>'
+  };
+  const extra={
+    worry:'<path d="M90 40q4 8 0 12q-4-4 0-12z" fill="#7fd3ff"/>',
+    sleepy:'<text x="92" y="30" font-family="Jua,sans-serif" font-size="16" fill="'+PD+'">하암</text>',
+    asleep:'<text x="90" y="34" font-family="Jua,sans-serif" font-size="20" fill="'+PD+'">z</text><text x="102" y="22" font-family="Jua,sans-serif" font-size="14" fill="'+PD+'">z</text>'
+  };
+  const pal=m=>'<ellipse cx="60" cy="112" rx="36" ry="5" fill="'+INK+'" opacity=".12"/>'+
+    '<path d="M28 40l6-20 16 12z" fill="'+PD+'"/><path d="M92 40l-6-20-16 12z" fill="'+PD+'"/>'+
+    '<rect x="34" y="96" width="12" height="14" rx="5" fill="'+PD+'"/><rect x="74" y="96" width="12" height="14" rx="5" fill="'+PD+'"/>'+
+    '<ellipse cx="60" cy="68" rx="46" ry="40" fill="'+P+'"/>'+
+    '<path d="M24 54q8-22 30-26" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".55"/>'+
+    '<rect x="50" y="29" width="20" height="5" rx="2.5" fill="'+PD+'"/>'+
+    '<ellipse cx="34" cy="74" rx="7" ry="4.5" fill="#ff4d79" opacity=".45"/><ellipse cx="86" cy="74" rx="7" ry="4.5" fill="#ff4d79" opacity=".45"/>'+
+    '<ellipse cx="60" cy="76" rx="12" ry="8" fill="'+PL+'"/><circle cx="56" cy="76" r="2.2" fill="'+PD+'"/><circle cx="64" cy="76" r="2.2" fill="'+PD+'"/>'+
+    eyes[m]+mouth[m]+(extra[m]||'');
+  document.querySelectorAll('svg[data-mood]').forEach(s=>{s.innerHTML=pal(s.dataset.mood)});
+  const coin='<circle cx="60" cy="60" r="30" fill="#ffc53d"/><circle cx="60" cy="60" r="22" fill="none" stroke="#e0a100" stroke-width="3"/><text x="60" y="70" text-anchor="middle" font-family="Jua,sans-serif" font-size="26" fill="#8a6200">짠</text>';
+  const card='<rect x="14" y="20" width="92" height="80" rx="14" fill="#fff" stroke="#f2c9d5" stroke-width="3"/><path d="M28 42h64M28 58h44M28 74h56" stroke="#e8b7c6" stroke-width="5" stroke-linecap="round"/><path d="M14 92l10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 8 6" fill="none" stroke="#f2c9d5" stroke-width="3"/>';
+  const post='<rect x="10" y="24" width="100" height="72" rx="10" fill="#fff" stroke="#9fe3cf" stroke-width="3"/><rect x="18" y="32" width="50" height="40" rx="6" fill="#7fd3ff"/><path d="M18 62q12-10 25 0t25 0v10H18z" fill="#3fa9e0"/><circle cx="58" cy="42" r="5" fill="#ffc53d"/><path d="M76 40h26M76 52h20M76 64h24" stroke="#bfe9dc" stroke-width="4" stroke-linecap="round"/><rect x="86" y="74" width="16" height="14" rx="3" fill="#ff6f91"/>';
+  const stops=[
+    {w:'낮 · 멈춤 선',t:'결제 승인 오버레이',d:'릴스를 오래 보면 짠이가 단말기를 들고 나타나요. 계속 봐도 되고, 취소하면 +10짠에 짠이가 1분짜리 딴짓을 하나 제안해요.',s:pal('worry')},
+    {w:'밤 · 잠 선',t:'폰 재우기',d:'잠 선이 되면 짠이가 하품해요. "재우기"를 누르면 그때부터 기상까지 1분에 1짠씩 꿈 적금이 쌓여요.',s:coin},
+    {w:'아침',t:'어젯밤 영수증',d:'몇 시에 몇 분 썼는지, 심야 할증이 몇 줄 붙었는지, 짠이의 한 줄 평이 영수증으로 와요.',s:card},
+    {w:'만기',t:'여행 엽서',d:'꿈 적금이 차면 짠이가 부산 바다로 떠나요. 며칠 뒤 그 주의 내 밤 이야기가 적힌 엽서가 도착해요.',s:post}
+  ];
+  document.getElementById('loop').innerHTML=stops.map(x=>'<div class="stop"><svg viewBox="0 0 120 120" aria-hidden="true">'+x.s+'</svg><span class="when">'+x.w+'</span><h3>'+x.t+'</h3><p>'+x.d+'</p></div>').join('');
+  const moods=[
+    {m:'happy',w:'선 안쪽 (알림 없음)',l:'앱을 열면 웃고 있어요. "짠~ 왔어?"'},
+    {m:'calm',w:'멈춤 선 넘음',l:'"1시간째야… 목 안 아파?"'},
+    {m:'worry',w:'계속 보기 +30분',l:'"눈 괜찮아? 나 여기 있을게"'},
+    {m:'sleepy',w:'잠 선 넘음',l:'"나 졸린데… 같이 잘래?"'},
+    {m:'asleep',w:'잠 선 +1시간',l:'"먼저 잘게… 너무 늦지 마"'}
+  ];
+  document.getElementById('moods').innerHTML=moods.map(x=>'<div class="mood"><svg viewBox="0 0 120 120" aria-hidden="true">'+pal(x.m)+'</svg><span class="when">'+x.w+'</span><p>'+x.l+'</p></div>').join('');
+  const hero=document.getElementById('heroPal'),say=document.getElementById('heroSay');
+  document.getElementById('sleepBtn').addEventListener('click',()=>{hero.innerHTML=pal('asleep');say.textContent='"고마워! 이제부터 1분에 1짠씩 꿈 적금이 쌓여요. 잘 자."'});
+  document.getElementById('stayBtn').addEventListener('click',()=>{hero.innerHTML=pal('sleepy');say.textContent='"응, 괜찮아. 막지 않아. 나는 여기서 조금만 더 기다릴게…"'});
+}
+</script>
