@@ -1,0 +1,43 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools">
+
+  <!-- 앱별 사용 기록 읽기 (설정 > 사용 정보 접근에서 사용자가 직접 허용) -->
+  <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+  <!-- 선을 넘었을 때 다른 앱 위에 짠이 띄우기 -->
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+  <!-- 감시 서비스 (상단 고정 알림) -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <!-- 총파업 "투-쟁!" 진동 -->
+  <uses-permission android:name="android.permission.VIBRATE" />
+  <!-- 재부팅 뒤 노조 자동 출근 -->
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+  <!-- 갈망 앱 고르기 화면에서 앱 이름을 보여주려면 런처 앱 목록이 보여야 한다 (QUERY_ALL_PACKAGES 대신) -->
+  <queries>
+    <intent>
+      <action android:name="android.intent.action.MAIN" />
+      <category android:name="android.intent.category.LAUNCHER" />
+    </intent>
+  </queries>
+
+  <application>
+    <receiver
+      android:name="com.phonepatch.usagestats.BootReceiver"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+      </intent-filter>
+    </receiver>
+    <service
+      android:name="com.phonepatch.usagestats.WatcherService"
+      android:exported="false"
+      android:foregroundServiceType="specialUse">
+      <property
+        android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+        android:value="사용자가 고른 앱을 사용자가 정한 시간보다 오래 연속으로 쓰거나 정한 야간 시간에 쓸 때, 휴식을 권하는 화면을 띄운다. 앱 사용을 막지 않는다." />
+    </service>
+  </application>
+</manifest>

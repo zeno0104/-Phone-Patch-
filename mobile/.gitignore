@@ -43,3 +43,7 @@ yarn-error.*
 # Continuous Native Generation: android/, ios/는 app.json에서 자동 생성
 /android
 /ios
+
+# 로컬 Expo 모듈의 빌드 산출물
+/modules/*/android/build/
+/modules/*/android/.cxx/
