@@ -1,13 +1,14 @@
 import * as Haptics from "expo-haptics";
-import { router, useLocalSearchParams } from "expo-router";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { recordRest } from "@/lib/usage";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { Screen } from "@/components/Screen";
 import { Thumb } from "@/components/Thumb";
 import { Card, Quote, Stamp, Title } from "@/components/ui";
 import { type BreakState, DEED_PRESETS, PROGRAMS, type Program, addDeed, completeProgram, getBreakState } from "@/lib/welfare";
+import { bossTitle } from "@/lib/profile";
 import { colors, fonts } from "@/theme/colors";
 
 const mmss = (ms: number) => {
@@ -34,10 +35,17 @@ export default function Breakroom() {
   useEffect(() => {
     // 알림의 '휴게 수락'으로 들어왔으면 여기서 휴게를 기록 (오버레이 권한이 없을 때)
     if (notif === "rest") recordRest();
-    getBreakState().then(setS);
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
+  }, [notif]);
+
+  // 탭이라 화면이 계속 살아 있으므로, 들어올 때마다 휴게 상태를 새로 읽는다
+  useFocusEffect(
+    useCallback(() => {
+      getBreakState().then(setS);
+      setNow(Date.now());
+      const t = setInterval(() => setNow(Date.now()), 1000);
+      return () => clearInterval(t);
+    }, []),
+  );
 
   useEffect(() => () => {
     if (tick.current) clearInterval(tick.current);
@@ -78,7 +86,7 @@ export default function Breakroom() {
   const breakOver = !!s?.rest && remain <= 0;
 
   return (
-    <Screen scroll footer={<PrimaryButton title="노조 사무실로" variant="ghost" onPress={() => router.replace("/home")} />}>
+    <Screen tab scroll>
       <View style={styles.top}>
         <View>
           <Text style={styles.small}>전국엄지노동조합</Text>
@@ -96,7 +104,7 @@ export default function Breakroom() {
         <Thumb mood={s?.violated ? "shout" : "cry"} band="위원장" size={84} />
         <Quote>
           {s?.violated
-            ? "사장님, 휴게 중에 엄지를 부르셨군요. 판례상 그건 근로시간입니다(2021다220062). 이번 휴게 포인트는 없습니다."
+            ? `${bossTitle()}, 휴게 중에 엄지를 부르셨군요. 판례상 그건 근로시간입니다(2021다220062). 이번 휴게 포인트는 없습니다.`
             : s?.rest
               ? "휴게 보장 감사합니다! 휴게시간은 근로자가 자유롭게 이용할 수 있습니다(제54조 ②). 오늘의 복지 프로그램을 골라 주십시오."
               : "휴게실은 언제나 열려 있습니다. 다만 포인트는 요구서에서 휴게를 수락했을 때만 드립니다."}
@@ -108,7 +116,7 @@ export default function Breakroom() {
           <Stamp color={colors.ok}>{done > 0 ? `+${done}P` : "완료"}</Stamp>
           <Title size={22}>{picked?.place} 이용 완료</Title>
           <Text style={styles.body}>
-            {done > 0 ? "복지포인트가 적립됐습니다. 노조는 사장님을 믿습니다." : "이번 휴게로는 이미 포인트를 받았거나, 받을 수 없는 휴게예요. 그래도 잘 쉬셨습니다!"}
+            {done > 0 ? `복지포인트가 적립됐습니다. 노조는 ${bossTitle()}을 믿습니다.` : "이번 휴게로는 이미 포인트를 받았거나, 받을 수 없는 휴게예요. 그래도 잘 쉬셨습니다!"}
           </Text>
           <View style={styles.divider} />
           <Text style={styles.label}>쉬는 동안 한 일, 노조 소식지 미담란에 실을까요?</Text>

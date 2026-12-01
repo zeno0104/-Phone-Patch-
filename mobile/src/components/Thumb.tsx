@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { AccessibilityInfo, Animated, Easing } from "react-native";
-import Svg, { Circle, Ellipse, G, Path, Rect, Text as SvgText } from "react-native-svg";
+import Svg, { Circle, ClipPath, Defs, Ellipse, G, Path, Rect, Text as SvgText } from "react-native-svg";
+import { type Look, darker, isLight } from "@/lib/gear";
 
 export type ThumbMood = "calm" | "shout" | "cry" | "sly" | "hurt";
 
@@ -67,36 +68,72 @@ type ArtProps = {
   bandColor?: string;
   /** 깁스 (산재) */
   cast?: boolean;
+  /** 복지몰에서 산 옷. 주면 머리띠 색·피켓·모자·조끼·뱃지를 여기서 가져온다 */
+  look?: Look;
   size: number;
 };
 
 /** 엄지 노동자 그림. Kotlin ThumbView와 같은 좌표 (가로 100, 세로 0~124) */
-export function ThumbArt({ mood = "calm", band = "단결", sign, tie, cast, size, bandColor = RED }: ArtProps) {
+export function ThumbArt({ mood = "calm", band = "단결", sign, tie, cast, size, bandColor, look }: ArtProps) {
+  const clip = `body${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const bandFill = bandColor ?? look?.band ?? RED;
+  const signText = sign ?? (look?.sign ? (look.signText ?? "멈춰!") : undefined);
+  const signFill = look?.sign ?? "#FFFFFF";
+  const signInk = isLight(signFill) ? RED : "#FFFFFF";
+  const hat = look?.hat;
+  const vest = look?.vest;
+  const badge = look?.badge;
   return (
     <Svg width={size} height={size * 1.24} viewBox="0 0 100 124">
-      {sign ? (
+      <Defs>
+        <ClipPath id={clip}>
+          <Rect x={22} y={22} width={56} height={94} rx={28} />
+        </ClipPath>
+      </Defs>
+      {signText ? (
         <G>
           <Rect x={66} y={6} width={4} height={70} fill="#8A5A3A" />
-          <Rect x={52} y={0} width={46} height={28} rx={2} fill="#fff" stroke={INK} strokeWidth={2} />
-          <SvgText x={75} y={18} textAnchor="middle" fontSize={sign.length > 4 ? 8.5 : 10} fontWeight="900" fill={RED}>
-            {sign}
+          <Rect x={52} y={0} width={46} height={28} rx={2} fill={signFill} stroke={INK} strokeWidth={2} />
+          <SvgText x={75} y={18} textAnchor="middle" fontSize={signText.length > 4 ? 8.5 : 10} fontWeight="900" fill={signInk}>
+            {signText}
           </SvgText>
         </G>
       ) : null}
       <Ellipse cx={50} cy={116} rx={26} ry={4} fill={INK} opacity={0.15} />
       <Rect x={22} y={22} width={56} height={94} rx={28} fill={SK} />
       <Path d="M26 104q24 10 48 0" stroke={SD} strokeWidth={2.5} fill="none" />
+      {vest ? (
+        <G clipPath={`url(#${clip})`}>
+          <Rect x={18} y={88} width={64} height={36} fill={vest} />
+          <Path d="M41 88l9 12 9-12z" fill={SK} />
+          <Rect x={18} y={105} width={64} height={4} fill={isLight(vest) ? "#9CA3AF" : "#F5F5F0"} opacity={0.9} />
+        </G>
+      ) : null}
       <Rect x={30} y={26} width={40} height={22} rx={11} fill={NL} stroke={SD} strokeWidth={1.5} />
       {band ? (
         <G>
-          <Rect x={22} y={44} width={56} height={11} rx={3} fill={bandColor} />
-          <SvgText x={50} y={53} textAnchor="middle" fontSize={9} fontWeight="900" fill="#fff">
+          <Rect x={22} y={44} width={56} height={11} rx={3} fill={bandFill} />
+          <SvgText x={50} y={53} textAnchor="middle" fontSize={9} fontWeight="900" fill={isLight(bandFill) ? INK : "#fff"}>
             {band}
           </SvgText>
         </G>
       ) : null}
+      {hat ? (
+        <G>
+          <Path d="M21 36Q21 6 50 6Q79 6 79 36Z" fill={hat} />
+          <Path d="M50 6Q34 8 30 34" stroke={darker(hat)} strokeWidth={1.5} fill="none" opacity={0.6} />
+          <Rect x={8} y={31} width={50} height={7} rx={3.5} fill={darker(hat)} />
+          <Circle cx={50} cy={7} r={3} fill={darker(hat)} />
+        </G>
+      ) : null}
       <Face mood={mood} />
-      {tie ? <Path d="M47 96l3-4 3 4-3 14z" fill="#2B3A8F" /> : null}
+      {tie && !vest ? <Path d="M47 96l3-4 3 4-3 14z" fill="#2B3A8F" /> : null}
+      {badge ? (
+        <G>
+          <Circle cx={65} cy={96} r={7} fill={badge} stroke="#fff" strokeWidth={1.8} />
+          <Path d="M65 91.5l1.3 2.8 3 .3-2.3 2 .7 3-2.7-1.6-2.7 1.6.7-3-2.3-2 3-.3z" fill={isLight(badge) ? RED : "#fff"} />
+        </G>
+      ) : null}
       {cast ? (
         <G>
           <Rect x={58} y={70} width={20} height={16} rx={3} fill="#fff" stroke="#bbb" />

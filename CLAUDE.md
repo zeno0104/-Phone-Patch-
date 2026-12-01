@@ -126,6 +126,18 @@ adb -e reverse tcp:8081 tcp:8081
 # 폰과 에뮬레이터를 동시에 연결하면 -e / -d 없이 쓴 adb 명령(npm run dev 포함)이
 # "more than one device"로 실패한다. 이때는 하나를 빼거나 -e / -d를 붙여 직접 실행한다.
 
-# 백엔드 (backend/)
-./gradlew bootRun         # 4주차에 생성
+# 릴리스 APK (PC 없이 폰에서 혼자 도는 버전)
+# 폴더 이름 "260513~"의 ~ 때문에 llvm-strip이 파일을 못 찾아 실패한다 → 임시 드라이브로 빌드
+subst P: C:\260513~\phonePatch
+cd /d P:\mobile\android && gradlew.bat assembleRelease
+adb install -r --user 0 app\build\outputs\apk\release\app-release.apk
+subst P: /D
+# Kotlin 문자열에서 한글 조사가 변수에 바로 붙으면 변수 이름으로 읽힌다: "$legal을"(X) → "${legal}을"(O)
+
+# 백엔드 (backend/) · Spring Boot 4.0.10 + MyBatis + Oracle 18c XE (XEPDB1, 계정 PHONEPATCH)
+# DB 비밀번호는 src/main/resources/application-local.properties (git 제외, 예시는 .example)
+# 테이블은 서버가 켜질 때 schema.sql로 없으면 만든다
+./gradlew bootRun
+# 폰(USB)에서 PC 서버로: 폰의 localhost:8080 → PC 8080
+adb reverse tcp:8080 tcp:8080
 ```

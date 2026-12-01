@@ -23,9 +23,9 @@ export type UnionEventType =
   | "night_force" // 야간근로: 야근 강행
   | "overtime_off" // 연장근로: 오늘은 퇴근
   | "overtime_ok" // 연장근로 동의
-  | "picket" // 피켓 시위
-  | "strike" // 총파업
-  | "committee" // 노동위원회 출석 요구
+  | "picket" // 엄지 군단 1차 (묵살 후)
+  | "strike" // 엄지 군단 2차 + 농성 띠
+  | "committee" // 엄지 군단 3차 (최대)
   | "statement" // 불법 연장근로 성명서
   | "rest_break"; // 휴게 5분 안에 갈망 앱으로 돌아옴 (판례 패러디)
 
@@ -48,6 +48,10 @@ export type WatchConfigJson = {
   dailyLegalMin: number;
   dailyMaxMin: number;
   picket: boolean;
+  /** 오버레이 엄지들이 입는 옷: 종류 → "#RRGGBB", signText = 피켓 글자 */
+  look: Partial<Record<"band" | "hat" | "vest" | "badge" | "sign" | "board", string>> & { signText?: string };
+  /** 사장님 이름 (없으면 "") */
+  boss: string;
 };
 
 type UsageStatsNative = {
@@ -63,6 +67,7 @@ type UsageStatsNative = {
   stopWatcher(): void;
   isWatcherRunning(): boolean;
   recordRest(): void;
+  previewSwarm(lookJson: string, boss: string): void;
   getUnionEvents(): UnionEvent[];
 };
 

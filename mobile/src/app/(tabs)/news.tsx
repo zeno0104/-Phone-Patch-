@@ -1,7 +1,6 @@
-import { router, useFocusEffect } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { PrimaryButton } from "@/components/PrimaryButton";
 import { Screen } from "@/components/Screen";
 import { ThumbArt } from "@/components/Thumb";
 import { ShareCard } from "@/components/ShareCard";
@@ -12,6 +11,7 @@ import { DAY, monthDay, startOfWeek } from "@/lib/time";
 import { type Office, loadOffice } from "@/lib/union";
 import { getUnionEvents } from "@/lib/usage";
 import { DEED_PRESETS, type Deed, addDeed, getWelfare } from "@/lib/welfare";
+import { bossTitle } from "@/lib/profile";
 import { colors, fonts } from "@/theme/colors";
 
 type Issue = {
@@ -30,21 +30,22 @@ async function makeIssue(o: Office): Promise<Issue> {
   const week = startOfWeek(now);
   const ev = getUnionEvents().filter((e) => e.at >= week);
   const rests = ev.filter((e) => e.type === "rest" || e.type === "night_off" || e.type === "overtime_off").length;
-  const strikes = ev.filter((e) => e.type === "strike" || e.type === "committee").length;
+  // 엄지 군단 출동 = 묵살 뒤 첫 군단(picket). 옛 기록은 strike로 남아 있을 수 있다
+  const strikes = Math.max(ev.filter((e) => e.type === "picket").length, ev.filter((e) => e.type === "strike").length);
   const deeds = (await getWelfare()).deeds.filter((d) => d.at >= week);
   const no = Math.max(1, Math.floor((now - (a.signedAt ?? now)) / (7 * DAY)) + 1);
 
   let headline: string;
   let lead: string;
   if (strikes === 0 && rests > 0) {
-    headline = `노사, 이번 주 무파업… 휴게 ${rests}회 보장`;
+    headline = `노사, 이번 주 엄지 출동 0회… 휴게 ${rests}회 보장`;
     lead = "사측이 요구서에 성실히 응하면서 노사 관계가 훈풍을 맞고 있다.";
   } else if (strikes > rests) {
-    headline = `사측, 이번 주 ${strikes}차례 파업 유발`;
+    headline = `사측, 이번 주 엄지 군단 ${strikes}차례 출동시켜`;
     lead = "노조는 사측의 요구서 묵살이 반복되고 있다며 유감을 표했다.";
   } else if (strikes > 0) {
-    headline = "파업과 타결 오간 한 주… 노사 줄다리기 계속";
-    lead = `파업 ${strikes}회, 휴게 보장 ${rests}회. 위원장은 "아직 갈 길이 멀다"고 밝혔다.`;
+    headline = "출동과 타결 오간 한 주… 노사 줄다리기 계속";
+    lead = `엄지 출동 ${strikes}회, 휴게 보장 ${rests}회. 위원장은 "아직 갈 길이 멀다"고 밝혔다.`;
   } else {
     headline = "조용한 한 주, 노조 사무실은 평화";
     lead = `이번 주 엄지 근로는 ${hours(o.weekMin)}. 위원장은 "이대로만 가자"고 말했다.`;
@@ -75,7 +76,7 @@ export default function News() {
   };
 
   return (
-    <Screen scroll footer={<PrimaryButton title="닫기" variant="ghost" onPress={() => router.back()} />}>
+    <Screen tab scroll>
       {!issue ? (
         <View />
       ) : (
@@ -88,14 +89,14 @@ export default function News() {
                 <Text style={styles.lead}>{issue.lead}</Text>
                 <View style={styles.stats}>
                   <Text style={styles.stat}>휴게 보장 {issue.rests}회</Text>
-                  <Text style={styles.stat}>파업 {issue.strikes}회</Text>
+                  <Text style={styles.stat}>엄지 출동 {issue.strikes}회</Text>
                 </View>
-                {issue.deeds[0] ? <Text style={styles.small}>[미담] 사장님, "{issue.deeds[0].text}"… 노사 관계 훈풍</Text> : null}
+                {issue.deeds[0] ? <Text style={styles.small}>[미담] {bossTitle()}, "{issue.deeds[0].text}"… 노사 관계 훈풍</Text> : null}
               </View>
             </View>
           </ShareCard>
 
-          <Text style={styles.section}>사장님 미담</Text>
+          <Text style={styles.section}>{bossTitle()} 미담</Text>
           {issue.deeds.length === 0 ? (
             <Text style={styles.small}>이번 주 미담이 아직 없어요. 쉬는 동안 한 일을 제보하면 기사가 돼요.</Text>
           ) : (
@@ -104,7 +105,7 @@ export default function News() {
                 <ThumbArt mood="cry" band="기자" size={40} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.tag}>[미담] {monthDay(d.at)}</Text>
-                  <Text style={styles.articleTitle}>사장님, "{d.text}"… 노사 관계 훈풍</Text>
+                  <Text style={styles.articleTitle}>{bossTitle()}, "{d.text}"… 노사 관계 훈풍</Text>
                   <Text style={styles.small}>현장 엄지들은 "이런 사장님이라면 평생 일하겠다"며 감격했다.</Text>
                 </View>
               </View>

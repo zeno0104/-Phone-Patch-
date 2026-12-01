@@ -5,9 +5,12 @@ import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import org.json.JSONObject
 
 /**
  * JS에서 부르는 창구. 이름은 "UsageStats" (`requireNativeModule("UsageStats")`).
@@ -98,6 +101,20 @@ class UsageStatsModule : Module() {
     }
 
     Function("isWatcherRunning") { WatcherService.running }
+
+    /** 설정 화면의 미리보기: 지금 바로 다른 앱 위로 엄지 군단을 띄운다 (창은 메인 스레드에서만 붙일 수 있다) */
+    Function("previewSwarm") { lookJson: String, boss: String ->
+      val look = try {
+        Look.fromJson(JSONObject(lookJson))
+      } catch (_: Exception) {
+        Look()
+      }
+      val title = if (boss.isBlank()) "사장님" else "$boss 사장님"
+      val app = context.applicationContext
+      Handler(Looper.getMainLooper()).post {
+        Overlay(app).showSwarm(14, look, "$title, 이게 무시하면 오는 엄지들이에요!")
+      }
+    }
 
     /** 알림의 '휴게 수락'으로 휴게실이 열렸을 때 휴게를 기록 */
     Function("recordRest") { WatcherService.recordRest(context) }

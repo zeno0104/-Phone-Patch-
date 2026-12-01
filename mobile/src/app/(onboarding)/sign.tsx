@@ -60,6 +60,8 @@ export default function Sign() {
     await setOnboarded(true);
     startWatcher(await getCravingApps(), signed);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    // 온보딩이든 설정의 재교섭이든, 쌓인 화면을 모두 닫고 사무실 탭으로
+    if (router.canDismiss()) router.dismissAll();
     router.replace("/home");
   };
 

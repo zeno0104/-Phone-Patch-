@@ -27,7 +27,18 @@
       "expo-router",
       "expo-status-bar",
       "expo-font",
-      "expo-sharing"
-    ]
+      "expo-sharing",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
+    ],
+    "extra": {
+      "apiUrl": "http://localhost:8080"
+    }
   }
 }

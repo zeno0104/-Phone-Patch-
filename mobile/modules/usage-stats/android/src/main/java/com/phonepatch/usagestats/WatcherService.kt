@@ -28,13 +28,15 @@ import java.util.Locale
  * 엄지노조 감시 서비스 (포그라운드 서비스).
  *
  * 화면이 켜져 있는 동안만 10초마다 사용 기록을 읽고, 엄지근로기준법에 따라 투쟁 단계를 진행한다.
- *   야간근로 시간에 갈망 앱 → 야간근로 동의서
- *   연속 restMin분      → 근로개선 요구서 [휴게 수락 / 묵살]
- *   묵살 후 picketMin분  → 피켓 시위 (터치 통과, 15초)
- *   묵살 후 strikeMin분  → 총파업 띠 + 진동
- *   묵살 후 committeeMin분 → 엄지노동위원회 출석 요구 (띠 글자 변경 + 진동)
- *   오늘 누적이 법정근로를 넘으면 → 연장근로 동의서 (하루 한 번)
- *   오늘 누적이 상한을 넘으면 → 성명서 사건 기록 (하루 한 번)
+ * 사용자에게 보이는 규칙은 두 개: ① 오래 쓰면 쉬자고 요청 ② 무시하면 엄지 군단이 몰려옴.
+ *   야간근로 시간에 갈망 앱 → 엄지 퇴근 시간 카드
+ *   연속 restMin분      → 쉬는 시간 요구 카드 [5분 쉬기 / 무시하기]
+ *   무시 후 picketMin분  → 엄지 군단 10명 (터치 통과, 5초)
+ *   무시 후 strikeMin분  → 엄지 군단 16명 + 농성 띠 + 진동
+ *   무시 후 committeeMin분 → 엄지 군단 24명 (총출동) + 진동
+ *   오늘 누적이 기본 시간을 넘으면 → 기본 시간 끝 카드 (하루 한 번)
+ *   오늘 누적이 상한을 넘으면 → 엄지 군단 22명 + 성명서 사건 기록 (하루 한 번)
+ * 사건 이름(picket/strike/committee)은 옛 기록과 맞추려고 그대로 둔다.
  * 휴게를 수락하면 그 세션은 끝. 어떤 단계도 폰을 막지 않는다.
  */
 class WatcherService : Service() {
@@ -142,23 +144,40 @@ class WatcherService : Service() {
 
   private fun deliverDoc(doc: Overlay.Doc, label: String, minutes: Int, nightRange: String, cfg: WatchConfig) {
     if (overlay.canShow()) {
-      overlay.showDoc(doc, label, minutes, nightRange, cfg.dailyLegalMin, cfg.dailyMaxMin - cfg.dailyLegalMin)
+      overlay.showDoc(
+        doc, label, minutes, nightRange, cfg.dailyLegalMin, cfg.dailyMaxMin - cfg.dailyLegalMin,
+        cfg.bossTitle, cfg.picketMin - cfg.restMin, cfg.look,
+      )
       return
     }
     when (doc) {
       Overlay.Doc.DEMAND -> notifyAlert(
-        "근로개선 요구서", "사장님, 엄지가 ${minutes}분째 쉬지 않고 일하고 있습니다. ($label)",
-        listOf("5분 휴게 수락" to null, "묵살하기" to "ignore"),
+        "쉬는 시간 요구!", "${cfg.bossTitle}, 엄지가 ${minutes}분째 쉬지 않고 일하고 있어요. ($label)",
+        listOf("5분 쉬기" to null, "무시하기" to "ignore"),
       )
       Overlay.Doc.NIGHT -> notifyAlert(
-        "야간근로 동의서", "지금은 야간근로 시간($nightRange)입니다. 수당 1.5배가 체불로 기록됩니다.",
-        listOf("엄지 퇴근시키기" to "night_off", "야근 강행" to "night_force"),
+        "엄지 퇴근 시간!", "${cfg.bossTitle}, 지금은 엄지 퇴근 시간($nightRange)이에요. 계속하면 야근 수당 1.5배가 명세서에 쌓여요.",
+        listOf("엄지 퇴근시키기" to "night_off", "야근 시키기" to "night_force"),
       )
       Overlay.Doc.OVERTIME -> notifyAlert(
-        "연장근로 동의서", "오늘 법정근로 ${if (cfg.dailyLegalMin >= 60) "${cfg.dailyLegalMin / 60}시간" else "${cfg.dailyLegalMin}분"}을 모두 채웠습니다.",
-        listOf("오늘은 퇴근" to "overtime_off", "연장근로 동의" to "overtime_ok"),
+        "오늘 기본 시간 끝!", "${cfg.bossTitle}, 오늘 기본 ${if (cfg.dailyLegalMin >= 60) "${cfg.dailyLegalMin / 60}시간" else "${cfg.dailyLegalMin}분"}을 다 썼어요.",
+        listOf("오늘은 그만" to "overtime_off", "연장하기" to "overtime_ok"),
       )
     }
+  }
+
+  /** 엄지 군단 출동. 군단 화면을 꺼 뒀으면 띠로, 오버레이 권한이 없으면 알림으로 */
+  private fun deliverSwarm(count: Int, message: String, cfg: WatchConfig) {
+    vibrateSwarm()
+    if (overlay.canShow() && cfg.picket) {
+      overlay.showSwarm(count, cfg.look, message)
+      return
+    }
+    if (overlay.canShow()) {
+      overlay.showBanner(message)
+      return
+    }
+    notifyAlert("엄지 군단 출동! 멈춰!", message, listOf("5분 쉬기" to null))
   }
 
   private fun deliverBanner(message: String, withRest: Boolean = true) {
@@ -270,6 +289,7 @@ class WatcherService : Service() {
     val nightRange = "${cfg.nightStart}~${cfg.nightEnd}"
 
     if (overlay.cardShowing) return
+    overlay.bannerLook = cfg.look
 
     // 야간근로 동의서: 야간에 갈망 앱을 열면 한 세션에 한 번
     if (WatchPrefs.isNight(cfg, minuteOfDay) && nightAskedFor != s) {
@@ -296,10 +316,7 @@ class WatcherService : Service() {
       if (total >= cfg.dailyMaxMin && !WatchPrefs.doneToday(this, "statement", day)) {
         WatchPrefs.markToday(this, "statement", day)
         WatchPrefs.addEvent(this, "statement", currentApp)
-        vibrate()
-        deliverBanner("불법 연장근로! 노조 성명서 발표", false)
-        // 성명서 띠는 8초 뒤 내린다 (파업 띠처럼 계속 걸어두지 않음)
-        handler.postDelayed({ if (strikeFor != current.start) overlay.hideBanner() }, 8_000)
+        deliverSwarm(22, "${cfg.bossTitle}, 오늘 한도 초과! 노조 성명서 발표", cfg)
         return
       }
     }
@@ -312,27 +329,27 @@ class WatcherService : Service() {
     }
     if (ignoredFor != s) return
 
-    // 2단계: 피켓 시위
-    if (minutes >= cfg.picketMin && picketFor != s) {
-      picketFor = s
-      WatchPrefs.addEvent(this, "picket", currentApp)
-      if (cfg.picket) overlay.showPicket()
-    }
-    // 3단계: 총파업
-    if (minutes >= cfg.strikeMin && strikeFor != s) {
-      strikeFor = s
-      WatchPrefs.addEvent(this, "strike", currentApp)
-      vibrate()
-    }
-    // 4단계: 노동위원회
+    // 2단계: 엄지 군단 (무시할수록 더 많이)
     if (minutes >= cfg.committeeMin && committeeFor != s) {
       committeeFor = s
+      strikeFor = s
+      picketFor = s
       WatchPrefs.addEvent(this, "committee", currentApp)
-      vibrate()
+      deliverSwarm(24, "엄지 총출동!! ${minutes}분째예요", cfg)
+    } else if (minutes >= cfg.strikeMin && strikeFor != s) {
+      strikeFor = s
+      picketFor = s
+      WatchPrefs.addEvent(this, "strike", currentApp)
+      deliverSwarm(16, "엄지들이 더 몰려왔어요 · ${minutes}분째", cfg)
+    } else if (minutes >= cfg.picketMin && picketFor != s) {
+      picketFor = s
+      WatchPrefs.addEvent(this, "picket", currentApp)
+      deliverSwarm(10, "${cfg.bossTitle}, 엄지가 ${minutes}분째 못 쉬었어요!", cfg)
     }
+    // 두 번째 출동부터는 위쪽 농성 띠를 걸어 둔다 ('5분 쉬기' 버튼)
     when {
-      committeeFor == s -> deliverBanner("엄지노동위원회 출석 요구 · ${minutes}분째")
-      strikeFor == s -> deliverBanner("총파업 돌입 · 엄지 ${minutes}분째 근무 중")
+      committeeFor == s -> deliverBanner("엄지 총출동 · ${minutes}분째")
+      strikeFor == s -> deliverBanner("엄지 농성 중 · ${minutes}분째")
     }
   }
 
@@ -349,7 +366,7 @@ class WatcherService : Service() {
     overlay.hideDoc()
     if (type == "rest") {
       overlay.hideBanner()
-      overlay.hidePicket()
+      overlay.hideSwarm()
       WatchPrefs.setLastBreakAt(this, now)
       // 휴게는 홈 화면이 아니라 노조 휴게실로
       val room = Intent(Intent.ACTION_VIEW, Uri.parse("phonepatch://breakroom")).apply {
@@ -376,15 +393,19 @@ class WatcherService : Service() {
     }
   }
 
+  /** 다다다닥 몰려오는 발소리 */
+  private fun vibrateSwarm() = vibratePattern(longArrayOf(0, 70, 50, 70, 50, 70, 50, 70, 50, 70, 160, 450))
+
   /** "투-쟁!" 진동 */
-  private fun vibrate() {
+  private fun vibrate() = vibratePattern(longArrayOf(0, 220, 120, 520))
+
+  private fun vibratePattern(pattern: LongArray) {
     try {
       val v = if (Build.VERSION.SDK_INT >= 31) {
         (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
       } else {
         @Suppress("DEPRECATION") getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
       }
-      val pattern = longArrayOf(0, 220, 120, 520)
       if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createWaveform(pattern, -1))
       else @Suppress("DEPRECATION") v.vibrate(pattern, -1)
     } catch (_: Exception) {

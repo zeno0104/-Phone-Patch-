@@ -1,8 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { type GearItem, type GearKind, type Look, SIGN_TEXTS } from "./gear";
 import type { Agreement } from "./law";
 import { getAgreement, getCravingApps, getUnionLedger } from "./storage";
 import { DAY, MIN, dayKey, lastCompletedNight, overlapMinutes, startOfDay } from "./time";
-import { type UnionEvent, getSessions, getUnionEvents, startWatcher } from "./usage";
+import { type UnionEvent, getSessions, getUnionEvents, setWatcherLook, startWatcher } from "./usage";
 
 /**
  * 워라밸 복지 (ADR-0006 확장, 기획서 v4 '워라밸 확장').
@@ -22,8 +23,9 @@ export type Deed = { at: number; text: string };
 export type Welfare = {
   points: number;
   log: PointLog[];
+  /** 산 아이템 종류 (band, hat …) */
   owned: string[];
-  equipped: { band?: string; sign?: string; board?: string };
+  equipped: Look;
   /** 휴게 프로그램 포인트를 받은 휴게 사건 id */
   claimedRests: string[];
   /** 포인트를 받은 날·밤 ("d-20261130", "n-20261130") */
@@ -39,7 +41,13 @@ const EMPTY: Welfare = { points: 0, log: [], owned: [], equipped: {}, claimedRes
 
 export async function getWelfare(): Promise<Welfare> {
   const raw = await AsyncStorage.getItem(KEY);
-  return raw ? { ...EMPTY, ...(JSON.parse(raw) as Welfare) } : { ...EMPTY };
+  if (!raw) return { ...EMPTY, equipped: {} };
+  const w = { ...EMPTY, ...(JSON.parse(raw) as Welfare) };
+  // 옛 복지몰(색마다 따로 산 아이템: "band-blue")을 종류 하나로 옮긴다
+  w.owned = [...new Set(w.owned.map((id) => id.split("-")[0]))];
+  const sign = w.equipped.sign;
+  if (sign && !sign.startsWith("#")) w.equipped = { ...w.equipped, sign: "#FFFFFF", signText: sign };
+  return w;
 }
 
 async function saveWelfare(w: Welfare): Promise<void> {
@@ -130,34 +138,35 @@ export function diaryFor(night: string, nightMin: number): string {
 }
 
 // ── 복지몰 ──────────────────────────────
+// 아이템 목록은 gear.ts. 한 번 사면 owned에 종류가 남고, 색은 equipped에서 바꾼다.
 
-export type ShopItem = { id: string; kind: "band" | "sign" | "board"; name: string; price: number; value: string };
-
-export const SHOP: ShopItem[] = [
-  { id: "band-blue", kind: "band", name: "파란 머리띠", price: 200, value: "#2563EB" },
-  { id: "band-black", kind: "band", name: "검은 머리띠", price: 300, value: "#1C1716" },
-  { id: "band-gold", kind: "band", name: "금빛 머리띠", price: 800, value: "#D4A017" },
-  { id: "sign-off", kind: "sign", name: "피켓 '칼퇴 보장'", price: 250, value: "칼퇴 보장" },
-  { id: "sign-human", kind: "sign", name: "피켓 '엄지도 사람'", price: 400, value: "엄지도 사람" },
-  { id: "board-night", kind: "board", name: "현판 '밤하늘'", price: 500, value: "#1B2340" },
-  { id: "board-wood", kind: "board", name: "현판 '원목'", price: 700, value: "#6B4226" },
-];
-
-export async function buy(item: ShopItem): Promise<boolean> {
+export async function buyGear(item: GearItem): Promise<boolean> {
   const w = await getWelfare();
-  if (w.owned.includes(item.id) || w.points < item.price) return false;
+  if (w.owned.includes(item.kind) || w.points < item.price) return false;
   w.points -= item.price;
-  w.owned.push(item.id);
-  w.log.unshift({ id: `buy-${item.id}`, at: Date.now(), amount: -item.price, note: `복지몰 · ${item.name}` });
-  w.equipped[item.kind] = item.value;
+  w.owned.push(item.kind);
+  w.log.unshift({ id: `buy-${item.kind}`, at: Date.now(), amount: -item.price, note: `복지몰 · ${item.name}` });
+  w.equipped[item.kind] = item.palette[0];
+  if (item.kind === "sign" && !w.equipped.signText) w.equipped.signText = SIGN_TEXTS[0];
   await saveWelfare(w);
+  setWatcherLook(w.equipped);
   return true;
 }
 
-export async function equip(kind: ShopItem["kind"], value: string | undefined): Promise<void> {
+/** 색 바꾸기 (undefined면 벗기). 산 것만 */
+export async function setGear(kind: GearKind, color: string | undefined): Promise<void> {
   const w = await getWelfare();
-  w.equipped[kind] = value;
+  if (!w.owned.includes(kind)) return;
+  w.equipped[kind] = color;
   await saveWelfare(w);
+  setWatcherLook(w.equipped);
+}
+
+export async function setSignText(text: string): Promise<void> {
+  const w = await getWelfare();
+  w.equipped.signText = text;
+  await saveWelfare(w);
+  setWatcherLook(w.equipped);
 }
 
 // ── 엄지 연차 ────────────────────────────
@@ -243,6 +252,7 @@ export async function settleWelfare(noDisputeDays: number, now = Date.now()): Pr
   // 연차 날이 지나면 협약을 원래대로
   const onLeave = w.leaves.includes(dayKey(now));
   await saveWelfare(w);
+  setWatcherLook(w.equipped);
 
   return {
     points: w.points,

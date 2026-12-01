@@ -17,7 +17,7 @@ export type Agreement = {
   nightEnd: string;
   /** 제5조 무단 호출: 하루 잠금 해제 횟수 */
   unlockLimit: number;
-  /** 피켓 시위 오버레이를 띄울지 (투쟁 강도) */
+  /** 엄지 군단 오버레이를 띄울지 (이름은 예전 '피켓 시위'에서 남음) */
   picket: boolean;
   /** 서명 (SVG path) 과 체결 시각 */
   signature?: string;
@@ -80,7 +80,7 @@ export function articles(a: Agreement) {
   const s = stages(a);
   return [
     { no: "제1조", name: "법정근로", text: `갈망 앱 근로는 1일 ${hours(a.dailyLegalMin)}으로 한다. 노조와 합의하면 ${hours(a.overtimeMin)}까지 연장할 수 있으며, 이를 넘으면 불법 연장근로로 보고 노조는 성명서를 발표한다.` },
-    { no: "제2조", name: "휴게", text: `연속 ${a.restMin}분 근로한 엄지에게는 5분의 휴게를 보장한다. 사측이 요구서를 묵살하면 ${s.picket}분에 피켓 시위, ${s.strike}분에 총파업, ${s.committee}분에 엄지노동위원회 출석을 요구한다.` },
+    { no: "제2조", name: "휴게", text: `연속 ${a.restMin}분 근로한 엄지에게는 5분의 휴게를 보장한다. 사측이 쉬자는 요청을 무시하면 ${s.picket}분에 엄지 군단이 몰려가 "멈춰!"를 외치고, ${s.strike}분·${s.committee}분에는 더 많은 엄지가 몰려간다.` },
     { no: "제3조", name: "야간근로", text: `${a.nightStart}부터 ${a.nightEnd}까지의 근로는 야간근로로 하며, 최저시급(${MIN_WAGE.toLocaleString("ko-KR")}원)의 1.5배를 명세서에 기록한다.` },
     { no: "제4조", name: "주간 상한", text: `1주 법정근로는 ${hours(weeklyLegal(a))}, 연장을 포함한 상한은 ${hours(weeklyMax(a))}로 한다. 넘으면 손목노동청이 근로감독을 나온다.` },
     { no: "제5조", name: "무단 호출", text: `하루 ${a.unlockLimit}회를 넘는 잠금 해제는 엄지 무단 호출로 본다.` },

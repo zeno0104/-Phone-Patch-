@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.phonepatch.boss.BossMapper">
+
+  <insert id="insertBoss" parameterType="com.phonepatch.boss.Boss" useGeneratedKeys="true" keyProperty="bossId" keyColumn="BOSS_ID">
+    INSERT INTO BOSS (EMAIL, PASSWORD_HASH, BOSS_NAME)
+    VALUES (#{email}, #{passwordHash}, #{bossName})
+  </insert>
+
+  <select id="findByEmail" resultType="com.phonepatch.boss.Boss">
+    SELECT BOSS_ID, EMAIL, PASSWORD_HASH, BOSS_NAME, CREATED_AT
+      FROM BOSS
+     WHERE EMAIL = #{email}
+  </select>
+
+  <select id="findById" resultType="com.phonepatch.boss.Boss">
+    SELECT BOSS_ID, EMAIL, PASSWORD_HASH, BOSS_NAME, CREATED_AT
+      FROM BOSS
+     WHERE BOSS_ID = #{bossId}
+  </select>
+
+  <update id="updateBossName">
+    UPDATE BOSS SET BOSS_NAME = #{bossName} WHERE BOSS_ID = #{bossId}
+  </update>
+
+  <insert id="insertToken">
+    INSERT INTO AUTH_TOKEN (TOKEN, BOSS_ID, EXPIRES_AT)
+    VALUES (#{token}, #{bossId}, #{expiresAt})
+  </insert>
+
+  <select id="findBossIdByToken" resultType="long">
+    SELECT BOSS_ID
+      FROM AUTH_TOKEN
+     WHERE TOKEN = #{token}
+       AND EXPIRES_AT > SYSTIMESTAMP
+  </select>
+
+  <delete id="deleteToken">
+    DELETE FROM AUTH_TOKEN WHERE TOKEN = #{token}
+  </delete>
+</mapper>

@@ -5,6 +5,31 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
+ * 엄지가 입은 옷 (복지몰). 값은 "#RRGGBB", 없으면 안 입음. JS src/lib/gear.ts의 Look과 같다.
+ */
+data class Look(
+  val band: String? = null,
+  val hat: String? = null,
+  val vest: String? = null,
+  val badge: String? = null,
+  val sign: String? = null,
+  val signText: String? = null,
+) {
+  companion object {
+    private fun JSONObject.str(k: String): String? = optString(k, "").ifEmpty { null }
+
+    fun fromJson(o: JSONObject?): Look = if (o == null) Look() else Look(
+      band = o.str("band"),
+      hat = o.str("hat"),
+      vest = o.str("vest"),
+      badge = o.str("badge"),
+      sign = o.str("sign"),
+      signText = o.str("signText"),
+    )
+  }
+}
+
+/**
  * 단체협약(엄지근로기준법) 중 감시 서비스가 알아야 하는 숫자들.
  * 앱(JS)이 꺼져 있어도 서비스가 읽을 수 있게 SharedPreferences에 JSON으로 둔다.
  */
@@ -22,9 +47,16 @@ data class WatchConfig(
   /** 제1조 법정근로 / 연장 포함 상한 (분) */
   val dailyLegalMin: Int,
   val dailyMaxMin: Int,
-  /** 피켓 시위 오버레이를 띄울지 (투쟁 강도 설정) */
+  /** 엄지 군단 오버레이를 띄울지 (이름은 예전 '피켓 시위'에서 남음) */
   val picket: Boolean,
+  /** 오버레이 엄지들이 입을 옷 */
+  val look: Look = Look(),
+  /** 사장님 이름 ("" 이면 그냥 "사장님") */
+  val boss: String = "",
 ) {
+  /** "김철수 사장님" */
+  val bossTitle: String get() = if (boss.isBlank()) "사장님" else "$boss 사장님"
+
   companion object {
     fun fromJson(json: String): WatchConfig {
       val o = JSONObject(json)
@@ -40,6 +72,8 @@ data class WatchConfig(
         dailyLegalMin = o.optInt("dailyLegalMin", 120),
         dailyMaxMin = o.optInt("dailyMaxMin", 180),
         picket = o.optBoolean("picket", true),
+        look = Look.fromJson(o.optJSONObject("look")),
+        boss = o.optString("boss", ""),
       )
     }
   }

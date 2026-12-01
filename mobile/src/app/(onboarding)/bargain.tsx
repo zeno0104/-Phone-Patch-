@@ -84,16 +84,16 @@ export default function Bargain() {
           onPlus={() => change({ restMin: a.restMin + 5 }, true, a.restMin + 5 > AVERAGE.restMin)}
         />
         <Stepper
-          label="투쟁 간격"
+          label="무시하면 몇 분 뒤 출동"
           value={`${a.stepMin}분`}
           onMinus={() => a.stepMin > 5 && change({ stepMin: a.stepMin - 5 }, false)}
           onPlus={() => change({ stepMin: a.stepMin + 5 }, true, a.stepMin + 5 > 15)}
         />
         <Text style={styles.small}>
-          묵살하면 {s.picket}분 피켓 시위 → {s.strike}분 총파업 → {s.committee}분 노동위원회
+          무시하면 {s.picket}분에 엄지들이 몰려오고, {s.strike}분·{s.committee}분에 더 많이 몰려와요
         </Text>
         <View style={styles.switchRow}>
-          <Text style={styles.label}>피켓 시위 화면 띄우기</Text>
+          <Text style={styles.label}>엄지 군단 출동 화면 띄우기</Text>
           <Switch
             value={a.picket}
             onValueChange={(v) => change({ picket: v }, !v)}

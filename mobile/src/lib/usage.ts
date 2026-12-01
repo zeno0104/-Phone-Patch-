@@ -1,5 +1,6 @@
 import { PermissionsAndroid, Platform } from "react-native";
 import UsageStats, { type NativeSession, type UnionEvent, type WatchConfigJson } from "../../modules/usage-stats";
+import type { Look } from "./gear";
 import { type Agreement, dailyMax, stages } from "./law";
 
 /**
@@ -60,9 +61,32 @@ export function getUnionEvents(): UnionEvent[] {
   return isAndroid ? UsageStats.getUnionEvents() : [];
 }
 
+// 오버레이 엄지들이 입을 옷과 부를 사장님 이름. welfare.ts·profile.ts가 읽거나 바꿀 때 채운다
+let watcherLook: Look = {};
+let watcherBoss = "";
+let lastApps: string[] | null = null;
+let lastAgreement: Agreement | null = null;
+
+export function setWatcherLook(look: Look): void {
+  watcherLook = look;
+  resend();
+}
+
+export function setWatcherBoss(name: string): void {
+  watcherBoss = name;
+  resend();
+}
+
+/** 옷이나 이름이 바뀌면, 이미 켜 둔 감시 서비스에 다시 알려준다 */
+function resend() {
+  if (lastApps && lastAgreement) startWatcher(lastApps, lastAgreement);
+}
+
 /** 협약을 감시 서비스에 전달하고 켠다 (협약이 바뀌면 다시 부른다) */
 export function startWatcher(apps: string[], a: Agreement): void {
   if (!isAndroid) return;
+  lastApps = apps;
+  lastAgreement = a;
   const s = stages(a);
   const cfg: WatchConfigJson = {
     apps,
@@ -75,8 +99,15 @@ export function startWatcher(apps: string[], a: Agreement): void {
     dailyLegalMin: a.dailyLegalMin,
     dailyMaxMin: dailyMax(a),
     picket: a.picket,
+    look: watcherLook,
+    boss: watcherBoss,
   };
   UsageStats.startWatcher(JSON.stringify(cfg));
+}
+
+/** 지금 바로 다른 앱 위로 엄지 군단을 띄워 본다 (설정 → 미리보기) */
+export function previewSwarmOverlay(): void {
+  if (isAndroid) UsageStats.previewSwarm(JSON.stringify(watcherLook), watcherBoss);
 }
 
 export function stopWatcher(): void {

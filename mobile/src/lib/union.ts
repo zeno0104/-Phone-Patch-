@@ -1,5 +1,6 @@
 import type { ThumbMood } from "@/components/Thumb";
 import { type Agreement, dailyMax, hours, injuryMin, nightPay, weeklyMax } from "./law";
+import { bossTitle } from "./profile";
 import { getAgreement, getCravingApps, getUnionLedger, saveUnionLedger } from "./storage";
 import { DAY, HOUR, dayKey, hhmm, isNight, lastCompletedNight, monthDay, overlapMinutes, startOfDay, startOfWeek } from "./time";
 import { type UnionEvent, getAppLabels, getSessions, getUnionEvents, getUnlockCount } from "./usage";
@@ -81,23 +82,23 @@ export async function loadOffice(now = Date.now()): Promise<Office> {
   let quote: string;
   if (lastRest && lastDispute && lastRest.at > lastDispute.at && now - lastRest.at < HOUR) {
     mood = "cry";
-    quote = "극적 타결! 파업 끝에 휴게를 보장해 주셨군요, 사장님…!";
+    quote = `극적 타결! 몰려갔던 엄지들이 드디어 쉬는 시간을 받았습니다, ${bossTitle()}…!`;
   } else if (has("committee") || has("strike")) {
     mood = "shout";
-    quote = "사장님, 오늘 파업은 정당했습니다. 협약을 지켜 주십시오!";
+    quote = `${bossTitle()}, 오늘 엄지들이 몰려간 건 다 이유가 있습니다. 쉬는 시간을 지켜 주십시오!`;
   } else if (has("statement")) {
     mood = "shout";
-    quote = "불법 연장근로에 대해 성명서를 발표했습니다.";
+    quote = "오늘 한도를 넘으셔서 노조가 성명서를 발표했습니다.";
   } else if (lastRest && now - lastRest.at < HOUR) {
     mood = "cry";
-    quote = "휴게 보장, 감사합니다 사장님…! 이게 노사 화합입니다.";
+    quote = `휴게 보장, 감사합니다 ${bossTitle()}…! 이게 노사 화합입니다.`;
   } else if (night) {
     quote = `지금은 야간근로 시간입니다. 엄지 퇴근 부탁드립니다. (${a.nightStart}~${a.nightEnd})`;
   } else if (todayMin >= a.dailyLegalMin) {
     mood = "shout";
-    quote = `오늘 법정근로 ${hours(a.dailyLegalMin)}을 다 채우셨습니다. 연장은 ${hours(a.overtimeMin)}까지입니다.`;
+    quote = `오늘 기본 시간 ${hours(a.dailyLegalMin)}을 다 쓰셨습니다. 연장은 ${hours(a.overtimeMin)}까지입니다.`;
   } else {
-    quote = `오늘도 협약 준수 감사합니다. 남은 법정근로는 ${hours(a.dailyLegalMin - todayMin)}입니다.`;
+    quote = `오늘도 규칙을 지켜 주셔서 감사합니다. 남은 시간은 ${hours(a.dailyLegalMin - todayMin)}입니다.`;
   }
 
   // 사무실 게시판
@@ -184,13 +185,13 @@ export async function loadNightSlip(now = Date.now()): Promise<NightSlip> {
   let quote: string;
   let mood: ThumbMood;
   if (minutes === 0) {
-    quote = "어젯밤 엄지는 정시 퇴근했습니다. 사장님, 감사합니다!";
+    quote = `어젯밤 엄지는 정시 퇴근했습니다. ${bossTitle()}, 감사합니다!`;
     mood = "cry";
   } else if (minutes < 15) {
     quote = "잠깐의 야근이 있었지만 이해하겠습니다. 오늘은 정시 퇴근 부탁드립니다.";
     mood = "calm";
   } else {
-    quote = `사장님, 새벽 ${rows[rows.length - 1]?.at ?? ""}은 너무하십니다. 체불액 지급을 요구합니다.`;
+    quote = `${bossTitle()}, 새벽 ${rows[rows.length - 1]?.at ?? ""}은 너무하십니다. 체불액 지급을 요구합니다.`;
     mood = "shout";
   }
   return { date: monthDay(night.end), range: `${a.nightStart} ~ ${a.nightEnd}`, rows, minutes, pay: nightPay(minutes), quote, mood };
